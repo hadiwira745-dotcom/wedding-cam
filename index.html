@@ -6,6 +6,7 @@
   <title>Disposable Camera</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/camanjs/4.1.2/caman.full.min.js"></script>
   <style>
     :root {
       --bg: #050506;
@@ -45,19 +46,21 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 8px 14px 20px;
+      padding: 10px 14px 24px;
     }
 
-    /* Top Minimal Bar */
+    /* Top Bar */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 4px 10px;
+      padding: 4px 2px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
     }
 
     .event-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text);
       letter-spacing: 0.2px;
@@ -81,7 +84,7 @@
       color: var(--orange);
       background: rgba(255, 123, 41, 0.14);
       border: 1px solid rgba(255, 123, 41, 0.35);
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
@@ -91,92 +94,111 @@
       color: var(--text);
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    /* Viewfinder Container */
-    .viewfinder-wrap {
+    /* Landing / Empty Camera Card (Ala satualbum.id) */
+    .capture-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cam-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 123, 41, 0.12);
+      border: 1px solid rgba(255, 123, 41, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--orange);
+    }
+
+    .capture-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .capture-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 280px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 260px;
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #0b0b0c;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-secondary {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Post-Capture Editor (Dazz Cam Style) */
+    .preview-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
       background: #000;
       border-radius: 16px;
       overflow: hidden;
-      transition: aspect-ratio 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .viewfinder-wrap.ratio-1x1 {
-      aspect-ratio: 1 / 1;
-    }
-
-    video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transform-origin: center center;
-  will-change: transform, filter;
-  transform: translateZ(0);
-}
-    .vf-tint {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      mix-blend-mode: soft-light;
-    }
-
-    .vf-grain {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at center, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.38) 100%),
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
-    }
-
-    /* Rule of thirds grid */
-    .vf-grid {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-      background-size: 33.333% 33.333%;
-    }
-
-    .date-preview {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--orange);
-      text-shadow: 0 0 8px rgba(255, 100, 20, 0.85);
-      letter-spacing: 1.5px;
-      pointer-events: none;
-    }
-
-    .timer-overlay {
-      position: absolute;
-      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 64px;
-      font-weight: 700;
-      color: #fff;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
-      pointer-events: none;
+      border: 1px solid var(--border);
     }
 
-    /* Bottom Overlay Pills inside Viewfinder (Persis Dazz Cam) */
+    .preview-wrap.ratio-1x1 {
+      aspect-ratio: 1 / 1;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Overlay Pills inside Editor */
     .vf-pills {
       position: absolute;
       left: 12px;
@@ -205,7 +227,6 @@
       border-radius: 999px;
       border: none;
       background: rgba(20, 20, 22, 0.78);
-      backdrop-filter: blur(8px);
       color: #fff;
       font-family: var(--font-mono);
       font-size: 11px;
@@ -214,7 +235,7 @@
     }
 
     .pill-btn.active {
-      background: rgba(245, 245, 240, 0.92);
+      background: rgba(245, 245, 240, 0.94);
       color: #111;
     }
 
@@ -224,7 +245,7 @@
       stroke-width: 2;
     }
 
-    /* Expandable Slider Drawer (EV / WB) */
+    /* EV Slider Panel */
     .slider-panel {
       margin-top: 10px;
       padding: 10px 14px;
@@ -263,153 +284,110 @@
       cursor: pointer;
     }
 
-    /* Middle Utility Icon Row (Persis Dazz Cam) */
-    .util-row {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      justify-items: center;
-      padding: 4px 0;
-    }
-
-    .util-btn {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      width: 44px;
-      height: 40px;
-      background: transparent;
-      border: none;
-      color: #a1a1aa;
-      cursor: pointer;
-      transition: color 0.15s ease;
-    }
-
-    .util-btn.active {
-      color: #fff;
-    }
-
-    .util-btn svg {
-      width: 21px;
-      height: 21px;
-      stroke-width: 1.75;
-    }
-
-    .util-badge {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    /* Bottom Shutter Row (Persis Dazz Cam) */
-    .shutter-row {
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      justify-items: center;
-      padding: 6px 8px;
-    }
-
-    .thumb-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      overflow: hidden;
-      cursor: pointer;
+    /* 2D Color Shift Pad (Dazz Cam WB/Tint) */
+    .wb-dazz-panel {
+      margin-top: 10px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      color: var(--muted);
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 2px;
     }
 
-    .thumb-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .btn-shutter {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: transparent;
-      border: 3px solid rgba(255, 255, 255, 0.9);
-      padding: 4px;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s ease;
-    }
-
-    .btn-shutter::after {
-      content: "";
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: var(--accent);
-      transition: transform 0.1s ease;
-    }
-
-    .btn-shutter:active:not(:disabled)::after {
-      transform: scale(0.88);
-    }
-
-    .btn-shutter:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .preset-picker-btn {
+    .wb-pad-wrap {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 11px;
-      color: var(--text);
-      cursor: pointer;
-      min-width: 68px;
+      gap: 4px;
     }
 
-    .preset-picker-btn span {
+    .wb-pad-label {
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
-      color: var(--orange);
-    }
-
-    .status-msg {
-      text-align: center;
-      font-size: 12px;
       color: var(--muted);
-      margin-top: 8px;
-      min-height: 16px;
+      text-align: center;
+      letter-spacing: 0.5px;
     }
 
-    /* Preset Drawer */
+    .wb-pad {
+      position: relative;
+      width: 100%;
+      height: 52px;
+      border-radius: 10px;
+      overflow: hidden;
+      touch-action: none;
+      cursor: crosshair;
+      background:
+        linear-gradient(to bottom, rgba(255, 80, 160, 0.72), rgba(255, 255, 255, 0) 50%, rgba(70, 220, 130, 0.72)),
+        linear-gradient(to right, #5da9ff 0%, #c9c3ff 42%, #f4f1ea 50%, #ffd29d 64%, #ff6b6b 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .wb-cross-x, .wb-cross-y {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .wb-cross-x { left: 0; right: 0; top: 50%; height: 1px; }
+    .wb-cross-y { top: 0; bottom: 0; left: 50%; width: 1px; }
+
+    .wb-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0b0b0c;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .wb-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding-top: 14px;
+    }
+
+    .wb-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .wb-circle-btn.active {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* Preset Bar */
     .preset-drawer {
-      margin-top: 10px;
+      margin-top: 12px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 8px 2px;
+      padding: 4px 2px 8px;
       scrollbar-width: none;
     }
     .preset-drawer::-webkit-scrollbar { display: none; }
 
     .preset-btn {
       flex: 0 0 auto;
-      height: 32px;
-      padding: 0 12px;
+      height: 34px;
+      padding: 0 13px;
       border-radius: 999px;
       background: var(--surface);
       color: var(--muted);
@@ -426,14 +404,30 @@
       border-color: var(--text);
     }
 
+    /* Editor Action Buttons */
+    .editor-actions {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
     /* Locked & Gallery */
     .locked-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 36px 24px;
       text-align: center;
-      margin-top: 24px;
+      margin-top: 16px;
     }
     .locked-box h2 { font-size: 18px; margin-bottom: 8px; }
     .locked-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
@@ -442,7 +436,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .gallery-grid img {
       width: 100%;
@@ -452,125 +446,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
     }
-    /* Dazz Cam 2D Color Shift Pad */
-.wb-dazz-panel {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 2px;
-}
-
-.wb-pad-wrap {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.wb-pad-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--muted);
-  text-align: center;
-  letter-spacing: 0.5px;
-}
-
-.wb-pad {
-  position: relative;
-  width: 100%;
-  height: 52px;
-  border-radius: 10px;
-  overflow: hidden;
-  touch-action: none;
-  cursor: crosshair;
-  background:
-    linear-gradient(to bottom, rgba(255, 80, 160, 0.72), rgba(255, 255, 255, 0) 50%, rgba(70, 220, 130, 0.72)),
-    linear-gradient(to right, #5da9ff 0%, #c9c3ff 42%, #f4f1ea 50%, #ffd29d 64%, #ff6b6b 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-}
-
-.wb-cross-x,
-.wb-cross-y {
-  position: absolute;
-  pointer-events: none;
-  background: rgba(255, 255, 255, 0.55);
-}
-
-.wb-cross-x {
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-}
-
-.wb-cross-y {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-}
-
-.wb-dot {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #0b0b0c;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  transform: translate(-50%, -50%);
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-
-.wb-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding-top: 14px;
-}
-
-.wb-circle-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.wb-circle-btn.active {
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.45);
-}
 
     .hidden { display: none !important; }
-
-    #screenFlash {
-      position: fixed;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 9999;
-      transition: opacity 0.12s ease-out;
-    }
-    #screenFlash.active {
-      opacity: 1;
-      transition: none;
-    }
-    
   </style>
 </head>
 <body>
@@ -583,16 +460,32 @@
       </div>
     </div>
 
-    <section id="cameraSection">
-      <div class="viewfinder-wrap" id="viewfinderWrap">
-        <video id="video" autoplay playsinline muted></video>
-        <div class="vf-tint" id="vfTint"></div>
-        <div class="vf-grain"></div>
-        <div class="vf-grid hidden" id="vfGrid"></div>
-        <div class="date-preview" id="datePreview"></div>
-        <div class="timer-overlay hidden" id="timerOverlay"></div>
+    <!-- Input Kamera Bawaan HP (Hidden) -->
+    <input type="file" id="nativeCamInput" accept="image/*" capture="environment" class="hidden" />
 
-        <!-- Overlay Pills persis Dazz Cam -->
+    <!-- View 1: Siap Memotret (Ala satualbum.id) -->
+    <section id="captureSection">
+      <div class="capture-card">
+        <div class="cam-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+        <h2>Abadikan Momen</h2>
+        <p>Gunakan kamera bawaan HP untuk hasil tajam &amp; flash optimal. Efek film Dazz Cam bisa diatur setelah foto diambil.</p>
+        <button class="btn-primary" id="openCamBtn" type="button">
+          Buka Kamera
+        </button>
+      </div>
+      <div class="status-msg" id="captureStatus">Menghubungkan ke server...</div>
+    </section>
+
+    <!-- View 2: Post-Capture Editor (Dazz Cam) -->
+    <section id="editorSection" class="hidden">
+      <div class="preview-wrap" id="previewWrap">
+        <canvas id="previewCanvas"></canvas>
+
         <div class="vf-pills">
           <button class="pill-btn active" id="datePillBtn" type="button" aria-label="Date Stamp">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -604,15 +497,15 @@
           </button>
 
           <div class="vf-pills-center">
-            <button class="pill-btn" id="wbPillBtn" type="button" aria-label="White Balance / Temp">
+            <button class="pill-btn" id="wbPillBtn" type="button" aria-label="Temperature & Tint">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
               </svg>
-              <span id="wbPillText">0</span>
+              <span id="wbPillText">A</span>
             </button>
 
-            <button class="pill-btn" id="lensPillBtn" type="button" aria-label="Focal Length">
-              <span id="lensPillText">24</span>
+            <button class="pill-btn" id="ratioPillBtn" type="button" aria-label="Aspect Ratio">
+              <span id="ratioPillText">3:4</span>
             </button>
 
             <button class="pill-btn" id="evPillBtn" type="button" aria-label="Exposure EV">
@@ -631,172 +524,104 @@
         </div>
       </div>
 
-      <!-- Slider Pengatur Exposure / Temperature -->
+      <!-- Slider Exposure -->
       <div class="slider-panel hidden" id="evPanel">
         <span class="slider-label">EXPOSURE</span>
         <input type="range" id="evSlider" min="-2" max="2" step="0.2" value="0" />
         <span class="slider-val" id="evVal">0.0</span>
       </div>
 
+      <!-- 2D Color Shift Pad -->
       <div class="wb-dazz-panel hidden" id="wbPanel">
         <div class="wb-pad-wrap">
-            <div class="wb-pad-label" id="wbReadout">B0 / M0</div>
-            <div class="wb-pad" id="wbPad" role="slider" aria-label="Temperature and Tint">
+          <div class="wb-pad-label" id="wbReadout">A0 / M0</div>
+          <div class="wb-pad" id="wbPad" role="slider" aria-label="Temperature and Tint">
             <div class="wb-cross-x"></div>
             <div class="wb-cross-y"></div>
             <div class="wb-dot" id="wbDot"></div>
-            </div>
+          </div>
         </div>
         <div class="wb-actions">
-
-    <button type="button" class="wb-circle-btn active" id="wbAutoBtn" title="Auto / Reset">A</button>
-    <button type="button" class="wb-circle-btn" id="wbCenterBtn" title="Center">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="4"></circle>
-        <line x1="12" y1="2" x2="12" y2="5"></line>
-        <line x1="12" y1="19" x2="12" y2="22"></line>
-        <line x1="2" y1="12" x2="5" y2="12"></line>
-        <line x1="19" y1="12" x2="22" y2="12"></line>
-      </svg>
-    </button>
-  </div>
-</div>
-
-      <!-- Preset Drawer (Bisa dibuka dari ikon kamera kanan bawah) -->
-      <div class="preset-drawer hidden" id="presetDrawer">
-        <button class="preset-btn active" type="button" data-preset="CPM35">CPM35</button>
-        <button class="preset-btn" type="button" data-preset="D Classic">D Classic</button>
-        <button class="preset-btn" type="button" data-preset="FQS R">FQS R</button>
-        <button class="preset-btn" type="button" data-preset="GRD BW">GRD BW</button>
-        <button class="preset-btn" type="button" data-preset="CT2F">CT2F</button>
-        <button class="preset-btn" type="button" data-preset="DQS">DQS</button>
-        <button class="preset-btn" type="button" data-preset="S Classic">S Classic</button>
-        <button class="preset-btn" type="button" data-preset="Hoga">Hoga</button>
-        <button class="preset-btn" type="button" data-preset="FXN R">FXN R</button>
-        <button class="preset-btn" type="button" data-preset="Pola W">Pola W</button>
+          <button type="button" class="wb-circle-btn active" id="wbAutoBtn" title="Reset">A</button>
+        </div>
       </div>
 
-      <!-- Utility Icon Row -->
-      <div class="util-row">
-        <button class="util-btn" id="gridBtn" type="button" aria-label="Grid">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <line x1="9" y1="3" x2="9" y2="21"></line>
-            <line x1="15" y1="3" x2="15" y2="21"></line>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="3" y1="15" x2="21" y2="15"></line>
-          </svg>
-        </button>
+      <!-- Preset Film CamanJS -->
+      <div class="preset-drawer" id="presetDrawer"></div>
 
-        <button class="util-btn" id="ratioBtn" type="button" aria-label="Aspect Ratio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <rect x="4" y="6" width="12" height="14" rx="2"></rect>
-            <path d="M8 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"></path>
-          </svg>
-          <span class="util-badge" id="ratioBadge">3:4</span>
-        </button>
-
-        <button class="util-btn" id="timerBtn" type="button" aria-label="Timer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <circle cx="12" cy="13" r="8"></circle>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="9" y1="2" x2="15" y2="2"></line>
-          </svg>
-          <span class="util-badge" id="timerBadge">OFF</span>
-        </button>
-
-        <button class="util-btn" id="flashBtn" type="button" aria-label="Flash">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-          <span class="util-badge" id="flashBadge">OFF</span>
-        </button>
-
-        <button class="util-btn" id="flipBtn" type="button" aria-label="Flip Camera">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
-        </button>
+      <div class="editor-actions">
+        <button class="btn-secondary" id="retakeBtn" type="button">Ulangi</button>
+        <button class="btn-primary" id="saveBtn" type="button" style="max-width:none;height:42px;">Simpan Foto</button>
       </div>
 
-      <!-- Main Shutter Row -->
-      <div class="shutter-row">
-        <button class="thumb-btn" id="thumbBtn" type="button" aria-label="Sync / Last Photo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-            <path d="M3 3v5h5"></path>
-          </svg>
-        </button>
-
-        <button class="btn-shutter" id="shutterBtn" type="button" aria-label="Ambil Foto"></button>
-
-        <button class="preset-picker-btn" id="presetToggleBtn" type="button" aria-label="Pilih Film">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="2" y="6" width="20" height="14" rx="2"></rect>
-            <circle cx="12" cy="13" r="4"></circle>
-            <path d="M8 6l1.5-2h5L16 6"></path>
-          </svg>
-          <span id="activePresetLabel">CPM35</span>
-        </button>
-      </div>
-
-      <div class="status-msg" id="statusMsg">Menyiapkan kamera...</div>
+      <div class="status-msg" id="editorStatus">Pilih preset film lalu simpan.</div>
     </section>
 
+    <!-- View 3: Film Habis -->
     <section id="lockedSection" class="locked-box hidden">
       <h2>Film Sudah Habis</h2>
       <p>Semua jepretan Anda sudah tersimpan. Foto akan tampil bersama setelah dibuka oleh pengantin.</p>
     </section>
 
+    <!-- View 4: Galeri Acara -->
     <section id="gallerySection" class="hidden">
       <div class="gallery-grid" id="galleryGrid"></div>
     </section>
   </div>
-
-  <div id="screenFlash"></div>
 
   <script>
     const { createClient } = supabase;
     const cfg = window.APP_CONFIG;
     const sb = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-    // Preset Dazz Cam dengan nilai numerik langsung (stabil di iOS Safari & Android)
-    const CAMERA_PRESETS = {
-      CPM35:      { name: "CPM35",     contrast: 1.08, sat: 1.12, sepia: 0.14, r: 10, g: 4,  b: -8,  grain: 14, vig: 0.25, halation: true,  date: true,  dateColor: "#ff7b29", frame: "none",     bw: false },
-      "D Classic":{ name: "D Classic", contrast: 1.18, sat: 1.20, sepia: 0.08, r: 8,  g: 2,  b: -6,  grain: 12, vig: 0.30, halation: true,  date: true,  dateColor: "#ff5e2b", frame: "none",     bw: false },
-      "FQS R":    { name: "FQS R",     contrast: 1.06, sat: 1.14, sepia: 0.04, r: -6, g: 10, b: 6,   grain: 16, vig: 0.22, halation: false, date: true,  dateColor: "#ff8c3a", frame: "none",     bw: false },
-      "GRD BW":   { name: "GRD BW",    contrast: 1.40, sat: 0,    sepia: 0,    r: 0,  g: 0,  b: 0,   grain: 26, vig: 0.40, halation: false, date: false, dateColor: "#ffffff", frame: "none",     bw: true  },
-      CT2F:       { name: "CT2F",      contrast: 1.02, sat: 0.88, sepia: 0.16, r: 4,  g: 4,  b: 12,  grain: 15, vig: 0.20, halation: false, date: true,  dateColor: "#ff944d", frame: "none",     bw: false },
-      DQS:        { name: "DQS",       contrast: 1.20, sat: 1.15, sepia: 0.0,  r: -8, g: -2, b: 14,  grain: 18, vig: 0.34, halation: false, date: true,  dateColor: "#ff6624", frame: "none",     bw: false },
-      "S Classic":{ name: "S Classic", contrast: 1.04, sat: 1.04, sepia: 0.10, r: 10, g: 6,  b: 0,   grain: 10, vig: 0.18, halation: true,  date: true,  dateColor: "#ffa057", frame: "none",     bw: false },
-      Hoga:       { name: "Hoga",      contrast: 1.24, sat: 1.25, sepia: 0.20, r: 16, g: -2, b: -12, grain: 24, vig: 0.56, halation: true,  date: false, dateColor: "#ff5e2b", frame: "none",     bw: false },
-      "FXN R":    { name: "FXN R",     contrast: 1.10, sat: 0.90, sepia: 0.14, r: 2,  g: 6,  b: -2,  grain: 15, vig: 0.24, halation: false, date: true,  dateColor: "#ff8533", frame: "none",     bw: false },
-      "Pola W":   { name: "Pola W",    contrast: 0.96, sat: 0.86, sepia: 0.18, r: 12, g: 8,  b: -4,  grain: 14, vig: 0.28, halation: true,  date: false, dateColor: "#ff7b29", frame: "polaroid", bw: false }
+    const CAMAN_PRESETS = {
+      // --- WARM & CLASSIC 35MM ---
+      CPM35:       { name: "CPM35",       fn: (c) => c.vintage().brightness(4).contrast(8),                                            date: true,  dateColor: "#ff7b29", frame: "none" },
+      "D Classic": { name: "D Classic",   fn: (c) => c.lomo().saturation(12).contrast(10),                                             date: true,  dateColor: "#ff5e2b", frame: "none" },
+      "S Classic": { name: "S Classic",   fn: (c) => c.sunrise().brightness(6),                                                        date: true,  dateColor: "#ffa057", frame: "none" },
+      "Portra 4":  { name: "Portra 4",    fn: (c) => c.brightness(6).saturation(-8).sepia(12).vibrance(14),                            date: true,  dateColor: "#ff9b54", frame: "none" },
+      "Gold 200":  { name: "Gold 200",    fn: (c) => c.channels({ red: 10, green: 4, blue: -8 }).brightness(5).contrast(10).saturation(10), date: true, dateColor: "#ff7b29", frame: "none" },
+      "EK 80":     { name: "EK 80",       fn: (c) => c.sunrise().contrast(12).sepia(18).noise(6),                                      date: true,  dateColor: "#ff6624", frame: "none" },
+      "Sunset":    { name: "Sunset",      fn: (c) => c.orangePeel().brightness(4).contrast(8),                                         date: true,  dateColor: "#ff8c3a", frame: "none" },
+      "Honey":     { name: "Honey",       fn: (c) => c.sepia(22).brightness(8).vibrance(18).contrast(6),                               date: true,  dateColor: "#ffaa44", frame: "none" },
+
+      // --- COOL, GREEN & CINEMA ---
+      "FQS R":     { name: "FQS R",       fn: (c) => c.crossProcess().brightness(5),                                                   date: true,  dateColor: "#ff8c3a", frame: "none" },
+      DQS:         { name: "DQS",         fn: (c) => c.clarity().contrast(12).channels({ blue: 8 }),                                   date: true,  dateColor: "#ff6624", frame: "none" },
+      "FXN R":     { name: "FXN R",       fn: (c) => c.hazyDays().contrast(6),                                                         date: true,  dateColor: "#ff8533", frame: "none" },
+      "Cine 800":  { name: "Cine 800",    fn: (c) => c.contrast(14).channels({ blue: 14, red: 6 }).noise(8),                           date: true,  dateColor: "#ff4f33", frame: "none" },
+      "Teal Pro":  { name: "Teal Pro",    fn: (c) => c.crossProcess().saturation(-12).contrast(10),                                    date: true,  dateColor: "#ff944d", frame: "none" },
+      "Mint 400":  { name: "Mint 400",    fn: (c) => c.channels({ green: 12, blue: 6 }).brightness(6).contrast(4),                     date: true,  dateColor: "#ff8c3a", frame: "none" },
+      "Night 90":  { name: "Night 90",    fn: (c) => c.clarity().exposure(10).channels({ blue: 12 }).noise(10),                        date: true,  dateColor: "#ff5522", frame: "none" },
+      "Her Majesty":{ name: "Her Majesty",fn: (c) => c.herMajesty().brightness(4),                                                     date: false, dateColor: "#ff944d", frame: "none" },
+
+      // --- FADED, SOFT & NOSTALGIA ---
+      CT2F:        { name: "CT2F",        fn: (c) => c.nostalgia().saturation(-10),                                                    date: true,  dateColor: "#ff944d", frame: "none" },
+      "Faded 98":  { name: "Faded 98",    fn: (c) => c.vintage().contrast(-8).brightness(8).sepia(14),                                 date: true,  dateColor: "#ff9e5e", frame: "none" },
+      "Soft Dream":{ name: "Soft Dream",  fn: (c) => c.love().brightness(6).contrast(-6),                                              date: false, dateColor: "#ffa057", frame: "none" },
+      "Jarques":   { name: "Jarques",     fn: (c) => c.jarques(),                                                                      date: true,  dateColor: "#ff7b29", frame: "none" },
+
+      // --- BLACK & WHITE, TOY & POLAROID ---
+      "GRD BW":    { name: "GRD BW",      fn: (c) => c.greyscale().contrast(28).noise(8),                                              date: false, dateColor: "#ffffff", frame: "none" },
+      "Mono 400":  { name: "Mono 400",    fn: (c) => c.greyscale().brightness(6).contrast(14).noise(14),                               date: false, dateColor: "#ffffff", frame: "none" },
+      Hoga:        { name: "Hoga",        fn: (c) => c.pinhole().sepia(25).vignette("60%"),                                            date: false, dateColor: "#ff5e2b", frame: "none" },
+      "Pola W":    { name: "Pola W",      fn: (c) => c.vintage().exposure(8).contrast(-6),                                             date: false, dateColor: "#ff7b29", frame: "polaroid" },
+      "Pola BW":   { name: "Pola BW",     fn: (c) => c.greyscale().contrast(20).noise(10),                                             date: false, dateColor: "#ffffff", frame: "polaroid" }
     };
 
-    const FLASH_MODES = ["OFF", "ON", "AUTO"];
-    const TIMER_MODES = [0, 3, 10];
-    const LENS_MODES = [{ label: "24", zoom: 1.0 }, { label: "35", zoom: 1.35 }, { label: "50", zoom: 1.75 }];
-
     let activePreset = "CPM35";
-    let flashIndex = 0;
-    let timerIndex = 0;
-    let lensIndex = 0;
     let aspectRatio = "3:4";
     let showDateStamp = true;
-    let showGrid = false;
-    let exposureEV = 0;   // -2.0 s.d. +2.0
-    let tempWB = 0;       // -30 s.d. +30
+    let exposureEV = 0;
+    let tempWB = 0;
     let tintGM = 0;
 
     let maxShots = 5;
     let usedShots = 0;
     let isRevealed = false;
-    let facingMode = "environment";
-    let stream = null;
-    let isBusy = false;
     let viewMode = "camera";
+    let isUploading = false;
+    let loadedImage = null;
 
     const params = new URLSearchParams(window.location.search);
     const urlGuest = params.get("guest");
@@ -810,309 +635,174 @@
       eventTitle: document.getElementById("eventTitle"),
       shotCounter: document.getElementById("shotCounter"),
       modeToggleBtn: document.getElementById("modeToggleBtn"),
-      cameraSection: document.getElementById("cameraSection"),
-      lockedSection: document.getElementById("lockedSection"),
-      gallerySection: document.getElementById("gallerySection"),
-      galleryGrid: document.getElementById("galleryGrid"),
-      viewfinderWrap: document.getElementById("viewfinderWrap"),
-      video: document.getElementById("video"),
-      vfTint: document.getElementById("vfTint"),
-      vfGrid: document.getElementById("vfGrid"),
-      datePreview: document.getElementById("datePreview"),
-      timerOverlay: document.getElementById("timerOverlay"),
+      nativeCamInput: document.getElementById("nativeCamInput"),
+      captureSection: document.getElementById("captureSection"),
+      openCamBtn: document.getElementById("openCamBtn"),
+      captureStatus: document.getElementById("captureStatus"),
+      editorSection: document.getElementById("editorSection"),
+      previewWrap: document.getElementById("previewWrap"),
+      previewCanvas: document.getElementById("previewCanvas"),
       datePillBtn: document.getElementById("datePillBtn"),
       wbPillBtn: document.getElementById("wbPillBtn"),
       wbPillText: document.getElementById("wbPillText"),
-      lensPillBtn: document.getElementById("lensPillBtn"),
-      lensPillText: document.getElementById("lensPillText"),
+      ratioPillBtn: document.getElementById("ratioPillBtn"),
+      ratioPillText: document.getElementById("ratioPillText"),
       evPillBtn: document.getElementById("evPillBtn"),
       evPillText: document.getElementById("evPillText"),
       evPanel: document.getElementById("evPanel"),
       evSlider: document.getElementById("evSlider"),
       evVal: document.getElementById("evVal"),
       wbPanel: document.getElementById("wbPanel"),
+      wbPad: document.getElementById("wbPad"),
+      wbDot: document.getElementById("wbDot"),
+      wbReadout: document.getElementById("wbReadout"),
+      wbAutoBtn: document.getElementById("wbAutoBtn"),
       presetDrawer: document.getElementById("presetDrawer"),
-      presetToggleBtn: document.getElementById("presetToggleBtn"),
-      activePresetLabel: document.getElementById("activePresetLabel"),
-      gridBtn: document.getElementById("gridBtn"),
-      ratioBtn: document.getElementById("ratioBtn"),
-      ratioBadge: document.getElementById("ratioBadge"),
-      timerBtn: document.getElementById("timerBtn"),
-      timerBadge: document.getElementById("timerBadge"),
-      flashBtn: document.getElementById("flashBtn"),
-      flashBadge: document.getElementById("flashBadge"),
-      flipBtn: document.getElementById("flipBtn"),
-      thumbBtn: document.getElementById("thumbBtn"),
-      shutterBtn: document.getElementById("shutterBtn"),
-      statusMsg: document.getElementById("statusMsg"),
-      screenFlash: document.getElementById("screenFlash")
+      retakeBtn: document.getElementById("retakeBtn"),
+      saveBtn: document.getElementById("saveBtn"),
+      editorStatus: document.getElementById("editorStatus"),
+      lockedSection: document.getElementById("lockedSection"),
+      gallerySection: document.getElementById("gallerySection"),
+      galleryGrid: document.getElementById("galleryGrid")
     };
-
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 
     function getStampText() {
       const d = new Date();
       return `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function updateLivePreview() {
-      const p = CAMERA_PRESETS[activePreset];
-      const bright = 1 + exposureEV * 0.22;
-      const cssFilter = p.bw
-        ? `grayscale(1) contrast(${p.contrast}) brightness(${bright.toFixed(2)})`
-        : `contrast(${p.contrast}) saturate(${p.sat}) sepia(${p.sepia}) brightness(${bright.toFixed(2)})`;
+    function renderWithCaman(img, targetCanvas, isPreview = false) {
+      return new Promise((resolve) => {
+        const p = CAMAN_PRESETS[activePreset];
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
 
-      els.video.style.filter = cssFilter;
+        const targetRatio = aspectRatio === "1:1" ? 1 : 3 / 4;
+        let cropW = iw;
+        let cropH = ih;
+        if (iw / ih > targetRatio) cropW = ih * targetRatio;
+        else cropH = iw / targetRatio;
 
-      const mirror = facingMode === "user" ? "scaleX(-1)" : "scaleX(1)";
-      const zoom = LENS_MODES[lensIndex].zoom;
-      els.video.style.transform = `${mirror} scale(${zoom})`;
+        const sx = (iw - cropW) / 2;
+        const sy = (ih - cropH) / 2;
 
-      // Tint gabungan preset + WB slider
-      // Tint gabungan preset + 2D Color Shift Pad (Warm/Cool + Magenta/Green)
-        const rTint = tempWB * 2.1 + p.r * 3 + Math.max(0, tintGM) * 1.4;
-        const gTint = -tintGM * 2.2 + p.g * 2;
-        const bTint = -tempWB * 2.1 + p.b * 3 + Math.max(0, tintGM) * 1.2;
-        const alpha = Math.min(0.32, (Math.abs(tempWB) + Math.abs(tintGM)) * 0.0045 + 0.06);
-        els.vfTint.style.backgroundColor = `rgba(${clamp(128 + rTint)}, ${clamp(128 + gTint)}, ${clamp(128 + bTint)}, ${alpha.toFixed(3)})`;
+        const outW = aspectRatio === "1:1" ? (isPreview ? 400 : 1080) : (isPreview ? 360 : 960);
+        const outH = aspectRatio === "1:1" ? (isPreview ? 400 : 1080) : (isPreview ? 480 : 1280);
+        const temp = document.createElement("canvas");
+        temp.width = outW;
+        temp.height = outH;
+        const tctx = temp.getContext("2d", { willReadFrequently: true });
+        tctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, outW, outH);
 
-        els.wbPillText.textContent = (tempWB === 0 && tintGM === 0) ? "A" : `${tempWB > 0 ? "A" : "B"}${Math.abs(tempWB)}`;
-      els.datePreview.textContent = getStampText();
-      els.datePreview.style.color = p.dateColor;
-      els.datePreview.classList.toggle("hidden", !showDateStamp);
+        Caman(temp, function () {
+          p.fn(this);
+
+          if (exposureEV !== 0) this.exposure(exposureEV * 18);
+          if (tempWB !== 0 || tintGM !== 0) {
+            this.channels({
+              red: tempWB * 0.6 + Math.max(0, tintGM) * 0.3,
+              green: -tintGM * 0.6,
+              blue: -tempWB * 0.6
+            });
+          }
+
+          this.render(() => {
+            if (showDateStamp) {
+              tctx.save();
+              tctx.font = `700 ${Math.round(outW * 0.042)}px "Courier New", monospace`;
+              tctx.fillStyle = p.dateColor;
+              tctx.shadowColor = p.dateColor;
+              tctx.shadowBlur = 10;
+              tctx.textAlign = "right";
+              tctx.textBaseline = "bottom";
+              tctx.fillText(getStampText(), outW - Math.round(outW * 0.05), outH - Math.round(outH * 0.04));
+              tctx.restore();
+            }
+
+            if (p.frame === "polaroid") {
+              const pad = Math.round(outW * 0.06);
+              const padBottom = Math.round(outW * 0.22);
+              targetCanvas.width = outW + pad * 2;
+              targetCanvas.height = outH + pad + padBottom;
+              const fctx = targetCanvas.getContext("2d");
+              fctx.fillStyle = "#f5f3ed";
+              fctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+              fctx.drawImage(temp, pad, pad);
+            } else {
+              targetCanvas.width = outW;
+              targetCanvas.height = outH;
+              targetCanvas.getContext("2d").drawImage(temp, 0, 0);
+            }
+            resolve(targetCanvas);
+          });
+        });
+      });
+    }
+
+    let renderTimer = null;
+    function schedulePreviewRender() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(() => {
+        if (loadedImage) renderWithCaman(loadedImage, els.previewCanvas, true);
+      }, 120);
+    }
+
+    function updateEditorUI() {
+      els.previewWrap.classList.toggle("ratio-1x1", aspectRatio === "1:1");
+      els.ratioPillText.textContent = aspectRatio;
       els.datePillBtn.classList.toggle("active", showDateStamp);
       els.evPillText.textContent = exposureEV === 0 ? "0" : (exposureEV > 0 ? `+${exposureEV.toFixed(1)}` : exposureEV.toFixed(1));
       els.evVal.textContent = exposureEV.toFixed(1);
-      els.lensPillText.textContent = LENS_MODES[lensIndex].label;
-      els.activePresetLabel.textContent = p.name;
-      els.ratioBadge.textContent = aspectRatio;
-      els.viewfinderWrap.classList.toggle("ratio-1x1", aspectRatio === "1:1");
-      els.vfGrid.classList.toggle("hidden", !showGrid);
-      els.gridBtn.classList.toggle("active", showGrid);
+      els.wbPillText.textContent = (tempWB === 0 && tintGM === 0) ? "A" : `${tempWB >= 0 ? "A" : "B"}${Math.abs(tempWB)}`;
+
+      if (loadedImage) {
+  schedulePreviewRender();
+}
     }
 
     function setPreset(key) {
-      if (!CAMERA_PRESETS[key]) return;
+      if (!CAMAN_PRESETS[key]) return;
       activePreset = key;
-      const p = CAMERA_PRESETS[key];
+      const p = CAMAN_PRESETS[key];
       showDateStamp = p.date;
-      if (key === "Pola W" || key === "Hoga") {
-        aspectRatio = "1:1";
-      } else {
-        aspectRatio = "3:4";
-      }
+      aspectRatio = (p.frame === "polaroid" || key === "Hoga") ? "1:1" : "3:4";
       document.querySelectorAll(".preset-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.preset === key);
       });
-      updateLivePreview();
+      updateEditorUI();
     }
 
-    // Pixel-level rendering (100% stabil di Safari iOS, Chrome, Android)
-    function renderDazzPhoto(video) {
-      const p = CAMERA_PRESETS[activePreset];
-      const vw = video.videoWidth;
-      const vh = video.videoHeight;
-      const zoom = LENS_MODES[lensIndex].zoom;
-
-      let targetRatio = aspectRatio === "1:1" ? 1 : 3 / 4;
-      let cropW = vw / zoom;
-      let cropH = vh / zoom;
-      if (cropW / cropH > targetRatio) {
-        cropW = cropH * targetRatio;
-      } else {
-        cropH = cropW / targetRatio;
-      }
-
-      const sx = (vw - cropW) / 2;
-      const sy = (vh - cropH) / 2;
-
-      const outW = aspectRatio === "1:1" ? 1080 : 960;
-      const outH = aspectRatio === "1:1" ? 1080 : 1280;
-
-      const photoCanvas = document.createElement("canvas");
-      photoCanvas.width = outW;
-      photoCanvas.height = outH;
-      const ctx = photoCanvas.getContext("2d", { willReadFrequently: true });
-
-      ctx.save();
-      if (facingMode === "user") {
-        ctx.translate(outW, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, outW, outH);
-      ctx.restore();
-
-      const img = ctx.getImageData(0, 0, outW, outH);
-      const d = img.data;
-      const evMult = Math.pow(2, exposureEV * 0.45);
-      const contrast = p.contrast;
-      const rOff = p.r + tempWB * 0.9 + Math.max(0, tintGM) * 0.4;
-const gOff = p.g - tintGM * 0.9;
-const bOff = p.b - tempWB * 0.9 + Math.max(0, tintGM) * 0.35;
-
-      for (let i = 0; i < d.length; i += 4) {
-        let r = d[i] * evMult;
-        let g = d[i + 1] * evMult;
-        let b = d[i + 2] * evMult;
-
-        if (p.bw) {
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const c = (lum - 128) * contrast + 128;
-          r = g = b = c;
-        } else {
-          // Contrast
-          r = (r - 128) * contrast + 128;
-          g = (g - 128) * contrast + 128;
-          b = (b - 128) * contrast + 128;
-
-          // Saturation
-          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-          r = gray + (r - gray) * p.sat + rOff;
-          g = gray + (g - gray) * p.sat + gOff;
-          b = gray + (b - gray) * p.sat + bOff;
-
-          // Sepia
-          if (p.sepia > 0) {
-            const sr = r * 0.393 + g * 0.769 + b * 0.189;
-            const sg = r * 0.349 + g * 0.686 + b * 0.168;
-            const sbv = r * 0.272 + g * 0.534 + b * 0.131;
-            r = r + (sr - r) * p.sepia;
-            g = g + (sg - g) * p.sepia;
-            b = b + (sbv - b) * p.sepia;
-          }
-
-          // Halation pada highlight
-          if (p.halation) {
-            const bright = (r + g + b) / 3;
-            if (bright > 210) {
-              const boost = (bright - 210) * 0.35;
-              r += boost;
-              g += boost * 0.25;
-            }
-          }
-        }
-
-        const n = (Math.random() - 0.5) * p.grain;
-        d[i] = clamp(r + n);
-        d[i + 1] = clamp(g + n);
-        d[i + 2] = clamp(b + n);
-      }
-      ctx.putImageData(img, 0, 0);
-
-      // Vignette
-      const grad = ctx.createRadialGradient(outW / 2, outH / 2, outW * 0.28, outW / 2, outH / 2, Math.max(outW, outH) * 0.75);
-      grad.addColorStop(0, "rgba(0,0,0,0)");
-      grad.addColorStop(1, `rgba(0,0,0,${p.vig})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, outW, outH);
-
-      // Date Stamp
-      if (showDateStamp) {
-        ctx.save();
-        ctx.font = `700 ${Math.round(outW * 0.042)}px "Courier New", monospace`;
-        ctx.fillStyle = p.dateColor;
-        ctx.shadowColor = p.dateColor;
-        ctx.shadowBlur = 10;
-        ctx.textAlign = "right";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(getStampText(), outW - Math.round(outW * 0.05), outH - Math.round(outH * 0.04));
-        ctx.restore();
-      }
-
-      // Polaroid frame (khusus Pola W)
-      if (p.frame === "polaroid") {
-        const pad = Math.round(outW * 0.06);
-        const padBottom = Math.round(outW * 0.22);
-        const fc = document.createElement("canvas");
-        fc.width = outW + pad * 2;
-        fc.height = outH + pad + padBottom;
-        const fctx = fc.getContext("2d");
-        fctx.fillStyle = "#f5f3ed";
-        fctx.fillRect(0, 0, fc.width, fc.height);
-        fctx.drawImage(photoCanvas, pad, pad);
-        return fc;
-      }
-
-      return photoCanvas;
+    function setWBShift(temp, tint) {
+      tempWB = Math.round(Math.max(-30, Math.min(30, temp)));
+      tintGM = Math.round(Math.max(-30, Math.min(30, tint)));
+      els.wbDot.style.left = `${((tempWB + 30) / 60) * 100}%`;
+      els.wbDot.style.top = `${((tintGM + 30) / 60) * 100}%`;
+      const tbLabel = tempWB >= 0 ? `A${tempWB}` : `B${Math.abs(tempWB)}`;
+      const gmLabel = tintGM >= 0 ? `M${tintGM}` : `G${Math.abs(tintGM)}`;
+      els.wbReadout.textContent = `${tbLabel} / ${gmLabel}`;
+      els.wbAutoBtn.classList.toggle("active", tempWB === 0 && tintGM === 0);
+      updateEditorUI();
     }
 
-    function isSceneDark() {
-      const c = document.createElement("canvas");
-      c.width = 32;
-      c.height = 24;
-      const ctx = c.getContext("2d");
-      ctx.drawImage(els.video, 0, 0, 32, 24);
-      const data = ctx.getImageData(0, 0, 32, 24).data;
-      let sum = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      }
-      return sum / (data.length / 4) < 85;
-    }
-
-    async function triggerFlash() {
-      const mode = FLASH_MODES[flashIndex];
-      const useFlash = mode === "ON" || (mode === "AUTO" && isSceneDark());
-      if (!useFlash) return async () => {};
-
-      const track = stream?.getVideoTracks?.()[0];
-      const caps = track?.getCapabilities ? track.getCapabilities() : {};
-      if (facingMode !== "user" && caps.torch) {
-        try {
-          await track.applyConstraints({ advanced: [{ torch: true }] });
-          await sleep(180);
-          return async () => {
-            try { await track.applyConstraints({ advanced: [{ torch: false }] }); } catch (_) {}
-          };
-        } catch (_) {}
-      }
-
-      els.screenFlash.classList.add("active");
-      await sleep(150);
-      return async () => { els.screenFlash.classList.remove("active"); };
-    }
-
-    function updateCounterUI() {
+    function updateViews() {
       const remaining = Math.max(0, maxShots - usedShots);
       els.shotCounter.textContent = `${remaining} / ${maxShots}`;
-      if (remaining === 0 && viewMode === "camera") {
-        els.shutterBtn.disabled = true;
-        els.cameraSection.classList.add("hidden");
+
+      els.captureSection.classList.add("hidden");
+      els.editorSection.classList.add("hidden");
+      els.lockedSection.classList.add("hidden");
+      els.gallerySection.classList.add("hidden");
+
+      if (viewMode === "gallery") {
+        els.gallerySection.classList.remove("hidden");
+        loadGallery();
+      } else if (remaining === 0) {
         els.lockedSection.classList.remove("hidden");
-        stopCamera();
-      } else if (viewMode === "camera") {
-        els.shutterBtn.disabled = false;
-        els.lockedSection.classList.add("hidden");
-        els.cameraSection.classList.remove("hidden");
-      }
-    }
-
-    async function startCamera() {
-      stopCamera();
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 1280 },
-            height: { ideal: 960 }
-        },
-        audio: false
-        });
-        els.video.srcObject = stream;
-        await els.video.play().catch(() => {});
-        updateLivePreview();
-        els.statusMsg.textContent = "Siap memotret.";
-      } catch (err) {
-        console.error(err);
-        els.statusMsg.textContent = "Izin kamera ditolak atau tidak tersedia.";
-      }
-    }
-
-    function stopCamera() {
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-        stream = null;
+      } else if (loadedImage) {
+        els.editorSection.classList.remove("hidden");
+        updateEditorUI();
+      } else {
+        els.captureSection.classList.remove("hidden");
       }
     }
 
@@ -1137,54 +827,75 @@ const bOff = p.b - tempWB * 0.9 + Math.max(0, tintGM) * 0.35;
 
         usedShots = count || 0;
         els.modeToggleBtn.classList.toggle("hidden", !isRevealed);
-        updateCounterUI();
-
-        if (isRevealed && viewMode === "gallery") {
-          loadGallery();
-        } else if (usedShots < maxShots) {
-          startCamera();
-        }
+        els.captureStatus.textContent = usedShots < maxShots ? "Siap memotret." : "Kuota jepretan habis.";
+        updateViews();
       } catch (err) {
         console.error(err);
-        els.statusMsg.textContent = "Gagal terhubung ke server.";
+        els.captureStatus.textContent = "Gagal terhubung ke server. Cek config.js.";
       }
     }
 
-    async function captureAndUpload() {
-      if (isBusy || usedShots >= maxShots || !stream) return;
-      if (els.video.readyState < 2 || els.video.videoWidth === 0) {
-        els.statusMsg.textContent = "Tunggu kamera siap...";
-        return;
-      }
+    async function loadGallery() {
+      const { data } = await sb
+        .from("wedding_photos")
+        .select("image_url")
+        .eq("is_hidden", false)
+        .order("created_at", { ascending: false });
+      if (!data) return;
+      els.galleryGrid.innerHTML = data
+        .map((p) => `<img src="${p.image_url}" loading="lazy" alt="Wedding moment" />`)
+        .join("");
+    }
 
-      isBusy = true;
-      els.shutterBtn.disabled = true;
+    // Event Listeners
+    els.openCamBtn.addEventListener("click", () => {
+      if (isUploading || usedShots >= maxShots) return;
+      els.nativeCamInput.click();
+    });
 
-      // Countdown Timer
-      const delay = TIMER_MODES[timerIndex];
-      if (delay > 0) {
-        els.timerOverlay.classList.remove("hidden");
-        for (let i = delay; i > 0; i--) {
-          els.timerOverlay.textContent = i;
-          await sleep(1000);
-        }
-        els.timerOverlay.classList.add("hidden");
-      }
+    els.nativeCamInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
 
-      els.statusMsg.textContent = "Mengembangkan foto...";
-      let stopFlash = async () => {};
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImage = img;
+          exposureEV = 0;
+          els.evSlider.value = "0";
+          setWBShift(0, 0);
+          setPreset("CPM35");
+          updateViews();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    els.retakeBtn.addEventListener("click", () => {
+      loadedImage = null;
+      els.evPanel.classList.add("hidden");
+      els.wbPanel.classList.add("hidden");
+      els.evPillBtn.classList.remove("active");
+      els.wbPillBtn.classList.remove("active");
+      updateViews();
+    });
+
+    els.saveBtn.addEventListener("click", async () => {
+      if (!loadedImage || isUploading || usedShots >= maxShots) return;
+      isUploading = true;
+      els.saveBtn.disabled = true;
+      els.retakeBtn.disabled = true;
+      els.editorStatus.textContent = "Mengembangkan & menyimpan foto...";
 
       try {
-        stopFlash = await triggerFlash();
-        const canvas = renderDazzPhoto(els.video);
-        await sleep(60);
-        await stopFlash();
+        const exportCanvas = document.createElement("canvas");
+        await renderWithCaman(loadedImage, exportCanvas, false);
 
-        const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.78));
-        if (!blob) throw new Error("Gagal membuat file foto");
-
-        const thumbUrl = URL.createObjectURL(blob);
-        els.thumbBtn.innerHTML = `<img src="${thumbUrl}" alt="Last" />`;
+        const blob = await new Promise((res) => exportCanvas.toBlob(res, "image/jpeg", 0.78));
+        if (!blob) throw new Error("Gagal mengonversi foto");
 
         const formData = new FormData();
         formData.append("file", blob, `photo_${Date.now()}.jpg`);
@@ -1204,175 +915,89 @@ const bOff = p.b - tempWB * 0.9 + Math.max(0, tintGM) * 0.35;
         if (dbErr) throw dbErr;
 
         usedShots += 1;
-        updateCounterUI();
-        els.statusMsg.textContent = `Tersimpan! Sisa ${Math.max(0, maxShots - usedShots)} jepretan.`;
+        loadedImage = null;
+        els.captureStatus.textContent = `Foto tersimpan! Sisa ${Math.max(0, maxShots - usedShots)} jepretan.`;
+        updateViews();
       } catch (err) {
-        await stopFlash();
         console.error(err);
-        els.statusMsg.textContent = "Gagal menyimpan foto. Coba lagi.";
+        els.editorStatus.textContent = "Gagal menyimpan foto. Coba lagi.";
       } finally {
-        isBusy = false;
-        if (usedShots < maxShots) els.shutterBtn.disabled = false;
+        isUploading = false;
+        els.saveBtn.disabled = false;
+        els.retakeBtn.disabled = false;
       }
-    }
+    });
 
-    async function loadGallery() {
-      const { data } = await sb
-        .from("wedding_photos")
-        .select("image_url")
-        .eq("is_hidden", false)
-        .order("created_at", { ascending: false });
-      if (!data) return;
-      els.galleryGrid.innerHTML = data
-        .map((p) => `<img src="${p.image_url}" loading="lazy" alt="Wedding moment" />`)
-        .join("");
-    }
-
-    // Event Listeners
     els.datePillBtn.addEventListener("click", () => {
       showDateStamp = !showDateStamp;
-      updateLivePreview();
+      updateEditorUI();
+    });
+
+    els.ratioPillBtn.addEventListener("click", () => {
+      aspectRatio = aspectRatio === "3:4" ? "1:1" : "3:4";
+      updateEditorUI();
     });
 
     els.evPillBtn.addEventListener("click", () => {
       const willOpen = els.evPanel.classList.contains("hidden");
       els.wbPanel.classList.add("hidden");
-      els.presetDrawer.classList.add("hidden");
+      els.wbPillBtn.classList.remove("active");
       els.evPanel.classList.toggle("hidden", !willOpen);
       els.evPillBtn.classList.toggle("active", willOpen);
-      els.wbPillBtn.classList.remove("active");
     });
 
     els.wbPillBtn.addEventListener("click", () => {
       const willOpen = els.wbPanel.classList.contains("hidden");
       els.evPanel.classList.add("hidden");
-      els.presetDrawer.classList.add("hidden");
+      els.evPillBtn.classList.remove("active");
       els.wbPanel.classList.toggle("hidden", !willOpen);
       els.wbPillBtn.classList.toggle("active", willOpen);
-      els.evPillBtn.classList.remove("active");
-    });
-
-    els.lensPillBtn.addEventListener("click", () => {
-      lensIndex = (lensIndex + 1) % LENS_MODES.length;
-      updateLivePreview();
     });
 
     els.evSlider.addEventListener("input", (e) => {
       exposureEV = parseFloat(e.target.value);
-      updateLivePreview();
+      updateEditorUI();
     });
 
-    const wbPad = document.getElementById("wbPad");
-const wbDot = document.getElementById("wbDot");
-const wbReadout = document.getElementById("wbReadout");
-const wbAutoBtn = document.getElementById("wbAutoBtn");
-const wbCenterBtn = document.getElementById("wbCenterBtn");
-
-function setWBShift(temp, tint) {
-  tempWB = Math.round(Math.max(-30, Math.min(30, temp)));
-  tintGM = Math.round(Math.max(-30, Math.min(30, tint)));
-
-  // Posisi titik hitam (0% - 100%)
-  const xPct = ((tempWB + 30) / 60) * 100;
-  const yPct = ((tintGM + 30) / 60) * 100;
-  wbDot.style.left = `${xPct}%`;
-  wbDot.style.top = `${yPct}%`;
-
-  const tbLabel = tempWB >= 0 ? `A${tempWB}` : `B${Math.abs(tempWB)}`;
-  const gmLabel = tintGM >= 0 ? `M${tintGM}` : `G${Math.abs(tintGM)}`;
-  wbReadout.textContent = `${tbLabel} / ${gmLabel}`;
-  wbAutoBtn.classList.toggle("active", tempWB === 0 && tintGM === 0);
-  updateLivePreview();
-}
-
-function updatePadFromPointer(e) {
-  const rect = wbPad.getBoundingClientRect();
-  const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-  const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-  const temp = (x / rect.width) * 60 - 30;
-  const tint = (y / rect.height) * 60 - 30;
-  setWBShift(temp, tint);
-}
-
-let draggingWB = false;
-wbPad.addEventListener("pointerdown", (e) => {
-  draggingWB = true;
-  wbPad.setPointerCapture(e.pointerId);
-  updatePadFromPointer(e);
-});
-wbPad.addEventListener("pointermove", (e) => {
-  if (draggingWB) updatePadFromPointer(e);
-});
-wbPad.addEventListener("pointerup", () => { draggingWB = false; });
-wbPad.addEventListener("pointercancel", () => { draggingWB = false; });
-
-wbAutoBtn.addEventListener("click", () => setWBShift(0, 0));
-wbCenterBtn.addEventListener("click", () => setWBShift(0, 0));
-
-    els.presetToggleBtn.addEventListener("click", () => {
-      const willOpen = els.presetDrawer.classList.contains("hidden");
-      els.evPanel.classList.add("hidden");
-      els.wbPanel.classList.add("hidden");
-      els.evPillBtn.classList.remove("active");
-      els.wbPillBtn.classList.remove("active");
-      els.presetDrawer.classList.toggle("hidden", !willOpen);
+    let draggingWB = false;
+    function updatePadFromPointer(e) {
+      const rect = els.wbPad.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      setWBShift((x / rect.width) * 60 - 30, (y / rect.height) * 60 - 30);
+    }
+    els.wbPad.addEventListener("pointerdown", (e) => {
+      draggingWB = true;
+      els.wbPad.setPointerCapture(e.pointerId);
+      updatePadFromPointer(e);
     });
-
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setPreset(btn.dataset.preset));
+    els.wbPad.addEventListener("pointermove", (e) => {
+      if (draggingWB) updatePadFromPointer(e);
     });
-
-    els.gridBtn.addEventListener("click", () => {
-      showGrid = !showGrid;
-      updateLivePreview();
-    });
-
-    els.ratioBtn.addEventListener("click", () => {
-      aspectRatio = aspectRatio === "3:4" ? "1:1" : "3:4";
-      updateLivePreview();
-    });
-
-    els.timerBtn.addEventListener("click", () => {
-      timerIndex = (timerIndex + 1) % TIMER_MODES.length;
-      const t = TIMER_MODES[timerIndex];
-      els.timerBadge.textContent = t === 0 ? "OFF" : `${t}s`;
-      els.timerBtn.classList.toggle("active", t > 0);
-    });
-
-    els.flashBtn.addEventListener("click", () => {
-      flashIndex = (flashIndex + 1) % FLASH_MODES.length;
-      const mode = FLASH_MODES[flashIndex];
-      els.flashBadge.textContent = mode;
-      els.flashBtn.classList.toggle("active", mode !== "OFF");
-    });
-
-    els.flipBtn.addEventListener("click", () => {
-      facingMode = facingMode === "environment" ? "user" : "environment";
-      startCamera();
-    });
-
-    els.thumbBtn.addEventListener("click", loadState);
-    els.shutterBtn.addEventListener("click", captureAndUpload);
+    els.wbPad.addEventListener("pointerup", () => { draggingWB = false; });
+    els.wbPad.addEventListener("pointercancel", () => { draggingWB = false; });
+    els.wbAutoBtn.addEventListener("click", () => setWBShift(0, 0));
 
     els.modeToggleBtn.addEventListener("click", () => {
       if (viewMode === "camera") {
         viewMode = "gallery";
         els.modeToggleBtn.textContent = "Kamera";
-        els.cameraSection.classList.add("hidden");
-        els.lockedSection.classList.add("hidden");
-        els.gallerySection.classList.remove("hidden");
-        stopCamera();
-        loadGallery();
       } else {
         viewMode = "camera";
         els.modeToggleBtn.textContent = "Galeri";
-        els.gallerySection.classList.add("hidden");
-        updateCounterUI();
-        if (usedShots < maxShots) startCamera();
       }
+      updateViews();
     });
 
-    setPreset("CPM35");
+    // Render 25 tombol preset CamanJS
+    els.presetDrawer.innerHTML = Object.keys(CAMAN_PRESETS)
+      .map((key) => `<button class="preset-btn ${key === activePreset ? "active" : ""}" type="button" data-preset="${key}">${CAMAN_PRESETS[key].name}</button>`)
+      .join("");
+
+    els.presetDrawer.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setPreset(btn.dataset.preset));
+    });
+
     loadState();
   </script>
 </body>
