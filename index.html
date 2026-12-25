@@ -2,23 +2,28 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Disposable Camera</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/camanjs/4.1.2/caman.full.min.js"></script>
   <style>
     :root {
-      --bg: #050506;
-      --surface: #141416;
-      --surface-2: #1f1f23;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #070708;
+      --surface: #121214;
+      --surface-2: #1c1c20;
+      --surface-3: #26262b;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
       --text: #f5f5f2;
       --muted: #8e8e93;
-      --accent: #f2f2ee;
+      --accent: #f5f5f2;
       --orange: #ff7b29;
+      --orange-soft: rgba(255, 123, 41, 0.14);
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "SF Mono", "Courier New", monospace;
+      --radius-lg: 18px;
+      --radius-md: 12px;
     }
 
     * {
@@ -46,7 +51,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 10px 14px 24px;
+      padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
     }
 
     /* Top Bar */
@@ -54,16 +59,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 2px 12px;
+      padding: 4px 0 14px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .event-title {
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
-      letter-spacing: 0.2px;
+      letter-spacing: -0.1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -82,42 +87,45 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--orange);
-      background: rgba(255, 123, 41, 0.14);
-      border: 1px solid rgba(255, 123, 41, 0.35);
+      background: var(--orange-soft);
+      border: 1px solid rgba(255, 123, 41, 0.3);
       padding: 4px 10px;
       border-radius: 999px;
     }
 
     .mode-switch {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text);
-      background: var(--surface);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
+    .mode-switch:active { background: var(--surface-3); }
 
-    /* Landing / Empty Camera Card (Ala satualbum.id) */
+    /* Landing / Capture Section */
     .capture-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px 20px;
+      border-radius: var(--radius-lg);
+      padding: 44px 24px 36px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
+      margin-top: 8px;
     }
 
     .cam-icon-wrap {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      background: rgba(255, 123, 41, 0.12);
-      border: 1px solid rgba(255, 123, 41, 0.35);
+      background: var(--orange-soft);
+      border: 1px solid rgba(255, 123, 41, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -125,27 +133,52 @@
     }
 
     .capture-card h2 {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 600;
+      letter-spacing: -0.3px;
     }
 
     .capture-card p {
       font-size: 13px;
       color: var(--muted);
-      line-height: 1.5;
-      max-width: 280px;
+      line-height: 1.55;
+      max-width: 270px;
     }
 
+    /* Film Roll Dots */
+    .film-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 6px;
+    }
+
+    .film-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .film-dot.filled {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+
+    /* Buttons */
     .btn-primary {
       width: 100%;
-      max-width: 260px;
-      height: 46px;
-      border-radius: 12px;
+      max-width: 280px;
+      height: 48px;
+      border-radius: var(--radius-md);
       border: none;
       background: var(--accent);
-      color: #0b0b0c;
+      color: #09090b;
       font-size: 14px;
       font-weight: 700;
+      letter-spacing: 0.1px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -154,37 +187,41 @@
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn-primary:active { transform: scale(0.97); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-secondary {
-      height: 42px;
-      padding: 0 16px;
-      border-radius: 12px;
+      height: 48px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: background 0.15s ease;
     }
+    .btn-secondary:active:not(:disabled) { background: var(--surface-3); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Post-Capture Editor (Dazz Cam Style) */
+    /* Editor Preview */
     .preview-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
       background: #000;
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid var(--border);
+      transition: aspect-ratio 0.2s ease;
     }
 
     .preview-wrap.ratio-1x1 {
@@ -196,6 +233,24 @@
       height: 100%;
       object-fit: contain;
       display: block;
+    }
+
+    /* Processing Badge */
+    .processing-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(12, 12, 14, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 6;
     }
 
     /* Overlay Pills inside Editor */
@@ -220,23 +275,25 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      height: 30px;
-      min-width: 30px;
-      padding: 0 9px;
+      gap: 5px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
       border-radius: 999px;
-      border: none;
-      background: rgba(20, 20, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(14, 14, 16, 0.82);
       color: #fff;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .pill-btn.active {
-      background: rgba(245, 245, 240, 0.94);
-      color: #111;
+      background: var(--text);
+      color: #09090b;
+      border-color: var(--text);
     }
 
     .pill-btn svg {
@@ -248,8 +305,8 @@
     /* EV Slider Panel */
     .slider-panel {
       margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
       background: var(--surface);
       border: 1px solid var(--border);
       display: flex;
@@ -262,7 +319,7 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
-      width: 58px;
+      width: 62px;
       flex-shrink: 0;
     }
 
@@ -272,7 +329,7 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--text);
-      width: 38px;
+      width: 36px;
       text-align: right;
       flex-shrink: 0;
     }
@@ -284,21 +341,24 @@
       cursor: pointer;
     }
 
-    /* 2D Color Shift Pad (Dazz Cam WB/Tint) */
+    /* 2D Color Shift Pad */
     .wb-dazz-panel {
       margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 6px 2px;
     }
 
     .wb-pad-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .wb-pad-label {
@@ -307,13 +367,13 @@
       font-weight: 700;
       color: var(--muted);
       text-align: center;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
     .wb-pad {
       position: relative;
       width: 100%;
-      height: 52px;
+      height: 54px;
       border-radius: 10px;
       overflow: hidden;
       touch-action: none;
@@ -321,7 +381,7 @@
       background:
         linear-gradient(to bottom, rgba(255, 80, 160, 0.72), rgba(255, 255, 255, 0) 50%, rgba(70, 220, 130, 0.72)),
         linear-gradient(to right, #5da9ff 0%, #c9c3ff 42%, #f4f1ea 50%, #ffd29d 64%, #ff6b6b 100%);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
     }
 
     .wb-cross-x, .wb-cross-y {
@@ -334,28 +394,21 @@
 
     .wb-dot {
       position: absolute;
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #0b0b0c;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid #fff;
       transform: translate(-50%, -50%);
       left: 50%;
       top: 50%;
       pointer-events: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .wb-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      padding-top: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
 
     .wb-circle-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -367,27 +420,29 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      margin-top: 16px;
     }
     .wb-circle-btn.active {
       color: var(--text);
-      border-color: rgba(255, 255, 255, 0.45);
+      border-color: var(--border-strong);
     }
 
     /* Preset Bar */
     .preset-drawer {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 8px;
+      padding: 4px 2px 10px;
       scrollbar-width: none;
+      scroll-behavior: smooth;
     }
     .preset-drawer::-webkit-scrollbar { display: none; }
 
     .preset-btn {
       flex: 0 0 auto;
-      height: 34px;
-      padding: 0 13px;
+      height: 36px;
+      padding: 0 14px;
       border-radius: 999px;
       background: var(--surface);
       color: var(--muted);
@@ -396,19 +451,20 @@
       font-family: var(--font-mono);
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .preset-btn.active {
       background: var(--text);
-      color: #000;
+      color: #09090b;
       border-color: var(--text);
     }
 
-    /* Editor Action Buttons */
+    /* Editor Actions */
     .editor-actions {
-      margin-top: 12px;
+      margin-top: 10px;
       display: grid;
-      grid-template-columns: 1fr 1.6fr;
+      grid-template-columns: 1fr 1.8fr;
       gap: 10px;
     }
 
@@ -424,13 +480,13 @@
     .locked-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px 24px;
+      border-radius: var(--radius-lg);
+      padding: 44px 24px;
       text-align: center;
-      margin-top: 16px;
+      margin-top: 12px;
     }
     .locked-box h2 { font-size: 18px; margin-bottom: 8px; }
-    .locked-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .locked-box p { font-size: 13px; color: var(--muted); line-height: 1.55; }
 
     .gallery-grid {
       display: grid;
@@ -463,7 +519,7 @@
     <!-- Input Kamera Bawaan HP (Hidden) -->
     <input type="file" id="nativeCamInput" accept="image/*" capture="environment" class="hidden" />
 
-    <!-- View 1: Siap Memotret (Ala satualbum.id) -->
+    <!-- View 1: Siap Memotret -->
     <section id="captureSection">
       <div class="capture-card">
         <div class="cam-icon-wrap">
@@ -473,7 +529,8 @@
           </svg>
         </div>
         <h2>Abadikan Momen</h2>
-        <p>Gunakan kamera bawaan HP untuk hasil tajam &amp; flash optimal. Efek film Dazz Cam bisa diatur setelah foto diambil.</p>
+        <p>Ambil foto dengan kamera bawaan HP untuk hasil tajam &amp; flash optimal, lalu pilih efek film favoritmu.</p>
+        <div class="film-dots" id="filmDots" aria-hidden="true"></div>
         <button class="btn-primary" id="openCamBtn" type="button">
           Buka Kamera
         </button>
@@ -481,10 +538,11 @@
       <div class="status-msg" id="captureStatus">Menghubungkan ke server...</div>
     </section>
 
-    <!-- View 2: Post-Capture Editor (Dazz Cam) -->
+    <!-- View 2: Post-Capture Editor -->
     <section id="editorSection" class="hidden">
       <div class="preview-wrap" id="previewWrap">
         <canvas id="previewCanvas"></canvas>
+        <div class="processing-badge hidden" id="processingBadge">Memproses...</div>
 
         <div class="vf-pills">
           <button class="pill-btn active" id="datePillBtn" type="button" aria-label="Date Stamp">
@@ -541,9 +599,7 @@
             <div class="wb-dot" id="wbDot"></div>
           </div>
         </div>
-        <div class="wb-actions">
-          <button type="button" class="wb-circle-btn active" id="wbAutoBtn" title="Reset">A</button>
-        </div>
+        <button type="button" class="wb-circle-btn active" id="wbAutoBtn" title="Reset">A</button>
       </div>
 
       <!-- Preset Film CamanJS -->
@@ -551,10 +607,10 @@
 
       <div class="editor-actions">
         <button class="btn-secondary" id="retakeBtn" type="button">Ulangi</button>
-        <button class="btn-primary" id="saveBtn" type="button" style="max-width:none;height:42px;">Simpan Foto</button>
+        <button class="btn-primary" id="saveBtn" type="button" style="max-width:none;">Simpan Foto</button>
       </div>
 
-      <div class="status-msg" id="editorStatus">Pilih preset film lalu simpan.</div>
+      <div class="status-msg" id="editorStatus">Geser preset untuk memilih karakter film.</div>
     </section>
 
     <!-- View 3: Film Habis -->
@@ -575,38 +631,31 @@
     const sb = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
     const CAMAN_PRESETS = {
-      // --- WARM & CLASSIC 35MM ---
-      CPM35:       { name: "CPM35",       fn: (c) => c.vintage().brightness(4).contrast(8),                                            date: true,  dateColor: "#ff7b29", frame: "none" },
-      "D Classic": { name: "D Classic",   fn: (c) => c.lomo().saturation(12).contrast(10),                                             date: true,  dateColor: "#ff5e2b", frame: "none" },
-      "S Classic": { name: "S Classic",   fn: (c) => c.sunrise().brightness(6),                                                        date: true,  dateColor: "#ffa057", frame: "none" },
-      "Portra 4":  { name: "Portra 4",    fn: (c) => c.brightness(6).saturation(-8).sepia(12).vibrance(14),                            date: true,  dateColor: "#ff9b54", frame: "none" },
+      CPM35:       { name: "CPM35",       fn: (c) => c.vintage().brightness(4).contrast(8),                                               date: true,  dateColor: "#ff7b29", frame: "none" },
+      "D Classic": { name: "D Classic",   fn: (c) => c.lomo().saturation(12).contrast(10),                                                date: true,  dateColor: "#ff5e2b", frame: "none" },
+      "S Classic": { name: "S Classic",   fn: (c) => c.sunrise().brightness(6),                                                           date: true,  dateColor: "#ffa057", frame: "none" },
+      "Portra 4":  { name: "Portra 4",    fn: (c) => c.brightness(6).saturation(-8).sepia(12).vibrance(14),                               date: true,  dateColor: "#ff9b54", frame: "none" },
       "Gold 200":  { name: "Gold 200",    fn: (c) => c.channels({ red: 10, green: 4, blue: -8 }).brightness(5).contrast(10).saturation(10), date: true, dateColor: "#ff7b29", frame: "none" },
-      "EK 80":     { name: "EK 80",       fn: (c) => c.sunrise().contrast(12).sepia(18).noise(6),                                      date: true,  dateColor: "#ff6624", frame: "none" },
-      "Sunset":    { name: "Sunset",      fn: (c) => c.orangePeel().brightness(4).contrast(8),                                         date: true,  dateColor: "#ff8c3a", frame: "none" },
-      "Honey":     { name: "Honey",       fn: (c) => c.sepia(22).brightness(8).vibrance(18).contrast(6),                               date: true,  dateColor: "#ffaa44", frame: "none" },
-
-      // --- COOL, GREEN & CINEMA ---
-      "FQS R":     { name: "FQS R",       fn: (c) => c.crossProcess().brightness(5),                                                   date: true,  dateColor: "#ff8c3a", frame: "none" },
-      DQS:         { name: "DQS",         fn: (c) => c.clarity().contrast(12).channels({ blue: 8 }),                                   date: true,  dateColor: "#ff6624", frame: "none" },
-      "FXN R":     { name: "FXN R",       fn: (c) => c.hazyDays().contrast(6),                                                         date: true,  dateColor: "#ff8533", frame: "none" },
-      "Cine 800":  { name: "Cine 800",    fn: (c) => c.contrast(14).channels({ blue: 14, red: 6 }).noise(8),                           date: true,  dateColor: "#ff4f33", frame: "none" },
-      "Teal Pro":  { name: "Teal Pro",    fn: (c) => c.crossProcess().saturation(-12).contrast(10),                                    date: true,  dateColor: "#ff944d", frame: "none" },
-      "Mint 400":  { name: "Mint 400",    fn: (c) => c.channels({ green: 12, blue: 6 }).brightness(6).contrast(4),                     date: true,  dateColor: "#ff8c3a", frame: "none" },
-      "Night 90":  { name: "Night 90",    fn: (c) => c.clarity().exposure(10).channels({ blue: 12 }).noise(10),                        date: true,  dateColor: "#ff5522", frame: "none" },
-      "Her Majesty":{ name: "Her Majesty",fn: (c) => c.herMajesty().brightness(4),                                                     date: false, dateColor: "#ff944d", frame: "none" },
-
-      // --- FADED, SOFT & NOSTALGIA ---
-      CT2F:        { name: "CT2F",        fn: (c) => c.nostalgia().saturation(-10),                                                    date: true,  dateColor: "#ff944d", frame: "none" },
-      "Faded 98":  { name: "Faded 98",    fn: (c) => c.vintage().contrast(-8).brightness(8).sepia(14),                                 date: true,  dateColor: "#ff9e5e", frame: "none" },
-      "Soft Dream":{ name: "Soft Dream",  fn: (c) => c.love().brightness(6).contrast(-6),                                              date: false, dateColor: "#ffa057", frame: "none" },
-      "Jarques":   { name: "Jarques",     fn: (c) => c.jarques(),                                                                      date: true,  dateColor: "#ff7b29", frame: "none" },
-
-      // --- BLACK & WHITE, TOY & POLAROID ---
-      "GRD BW":    { name: "GRD BW",      fn: (c) => c.greyscale().contrast(28).noise(8),                                              date: false, dateColor: "#ffffff", frame: "none" },
-      "Mono 400":  { name: "Mono 400",    fn: (c) => c.greyscale().brightness(6).contrast(14).noise(14),                               date: false, dateColor: "#ffffff", frame: "none" },
-      Hoga:        { name: "Hoga",        fn: (c) => c.pinhole().sepia(25).vignette("60%"),                                            date: false, dateColor: "#ff5e2b", frame: "none" },
-      "Pola W":    { name: "Pola W",      fn: (c) => c.vintage().exposure(8).contrast(-6),                                             date: false, dateColor: "#ff7b29", frame: "polaroid" },
-      "Pola BW":   { name: "Pola BW",     fn: (c) => c.greyscale().contrast(20).noise(10),                                             date: false, dateColor: "#ffffff", frame: "polaroid" }
+      "EK 80":     { name: "EK 80",       fn: (c) => c.sunrise().contrast(12).sepia(18).noise(6),                                         date: true,  dateColor: "#ff6624", frame: "none" },
+      "Sunset":    { name: "Sunset",      fn: (c) => c.orangePeel().brightness(4).contrast(8),                                            date: true,  dateColor: "#ff8c3a", frame: "none" },
+      "Honey":     { name: "Honey",       fn: (c) => c.sepia(22).brightness(8).vibrance(18).contrast(6),                                  date: true,  dateColor: "#ffaa44", frame: "none" },
+      "FQS R":     { name: "FQS R",       fn: (c) => c.crossProcess().brightness(5),                                                      date: true,  dateColor: "#ff8c3a", frame: "none" },
+      DQS:         { name: "DQS",         fn: (c) => c.clarity().contrast(12).channels({ blue: 8 }),                                      date: true,  dateColor: "#ff6624", frame: "none" },
+      "FXN R":     { name: "FXN R",       fn: (c) => c.hazyDays().contrast(6),                                                            date: true,  dateColor: "#ff8533", frame: "none" },
+      "Cine 800":  { name: "Cine 800",    fn: (c) => c.contrast(14).channels({ blue: 14, red: 6 }).noise(8),                              date: true,  dateColor: "#ff4f33", frame: "none" },
+      "Teal Pro":  { name: "Teal Pro",    fn: (c) => c.crossProcess().saturation(-12).contrast(10),                                       date: true,  dateColor: "#ff944d", frame: "none" },
+      "Mint 400":  { name: "Mint 400",    fn: (c) => c.channels({ green: 12, blue: 6 }).brightness(6).contrast(4),                        date: true,  dateColor: "#ff8c3a", frame: "none" },
+      "Night 90":  { name: "Night 90",    fn: (c) => c.clarity().exposure(10).channels({ blue: 12 }).noise(10),                           date: true,  dateColor: "#ff5522", frame: "none" },
+      "Her Majesty":{ name: "Her Majesty",fn: (c) => c.herMajesty().brightness(4),                                                        date: false, dateColor: "#ff944d", frame: "none" },
+      CT2F:        { name: "CT2F",        fn: (c) => c.nostalgia().saturation(-10),                                                       date: true,  dateColor: "#ff944d", frame: "none" },
+      "Faded 98":  { name: "Faded 98",    fn: (c) => c.vintage().contrast(-8).brightness(8).sepia(14),                                    date: true,  dateColor: "#ff9e5e", frame: "none" },
+      "Soft Dream":{ name: "Soft Dream",  fn: (c) => c.love().brightness(6).contrast(-6),                                                 date: false, dateColor: "#ffa057", frame: "none" },
+      "Jarques":   { name: "Jarques",     fn: (c) => c.jarques(),                                                                         date: true,  dateColor: "#ff7b29", frame: "none" },
+      "GRD BW":    { name: "GRD BW",      fn: (c) => c.greyscale().contrast(28).noise(8),                                                 date: false, dateColor: "#ffffff", frame: "none" },
+      "Mono 400":  { name: "Mono 400",    fn: (c) => c.greyscale().brightness(6).contrast(14).noise(14),                                  date: false, dateColor: "#ffffff", frame: "none" },
+      Hoga:        { name: "Hoga",        fn: (c) => c.pinhole().sepia(25).vignette("60%"),                                               date: false, dateColor: "#ff5e2b", frame: "none" },
+      "Pola W":    { name: "Pola W",      fn: (c) => c.vintage().exposure(8).contrast(-6),                                                date: false, dateColor: "#ff7b29", frame: "polaroid" },
+      "Pola BW":   { name: "Pola BW",     fn: (c) => c.greyscale().contrast(20).noise(10),                                                date: false, dateColor: "#ffffff", frame: "polaroid" }
     };
 
     let activePreset = "CPM35";
@@ -634,6 +683,7 @@
     const els = {
       eventTitle: document.getElementById("eventTitle"),
       shotCounter: document.getElementById("shotCounter"),
+      filmDots: document.getElementById("filmDots"),
       modeToggleBtn: document.getElementById("modeToggleBtn"),
       nativeCamInput: document.getElementById("nativeCamInput"),
       captureSection: document.getElementById("captureSection"),
@@ -642,6 +692,7 @@
       editorSection: document.getElementById("editorSection"),
       previewWrap: document.getElementById("previewWrap"),
       previewCanvas: document.getElementById("previewCanvas"),
+      processingBadge: document.getElementById("processingBadge"),
       datePillBtn: document.getElementById("datePillBtn"),
       wbPillBtn: document.getElementById("wbPillBtn"),
       wbPillText: document.getElementById("wbPillText"),
@@ -671,6 +722,14 @@
       return `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    function renderFilmDots(remaining) {
+      let html = "";
+      for (let i = 0; i < maxShots; i++) {
+        html += `<span class="film-dot ${i < remaining ? "filled" : ""}"></span>`;
+      }
+      els.filmDots.innerHTML = html;
+    }
+
     function renderWithCaman(img, targetCanvas, isPreview = false) {
       return new Promise((resolve) => {
         const p = CAMAN_PRESETS[activePreset];
@@ -688,6 +747,7 @@
 
         const outW = aspectRatio === "1:1" ? (isPreview ? 400 : 1080) : (isPreview ? 360 : 960);
         const outH = aspectRatio === "1:1" ? (isPreview ? 400 : 1080) : (isPreview ? 480 : 1280);
+
         const temp = document.createElement("canvas");
         temp.width = outW;
         temp.height = outH;
@@ -742,8 +802,12 @@
     let renderTimer = null;
     function schedulePreviewRender() {
       clearTimeout(renderTimer);
-      renderTimer = setTimeout(() => {
-        if (loadedImage) renderWithCaman(loadedImage, els.previewCanvas, true);
+      els.processingBadge.classList.remove("hidden");
+      renderTimer = setTimeout(async () => {
+        if (loadedImage) {
+          await renderWithCaman(loadedImage, els.previewCanvas, true);
+        }
+        els.processingBadge.classList.add("hidden");
       }, 120);
     }
 
@@ -756,8 +820,8 @@
       els.wbPillText.textContent = (tempWB === 0 && tintGM === 0) ? "A" : `${tempWB >= 0 ? "A" : "B"}${Math.abs(tempWB)}`;
 
       if (loadedImage) {
-  schedulePreviewRender();
-}
+        schedulePreviewRender();
+      }
     }
 
     function setPreset(key) {
@@ -767,7 +831,11 @@
       showDateStamp = p.date;
       aspectRatio = (p.frame === "polaroid" || key === "Hoga") ? "1:1" : "3:4";
       document.querySelectorAll(".preset-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.preset === key);
+        const isActive = b.dataset.preset === key;
+        b.classList.toggle("active", isActive);
+        if (isActive) {
+          b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
       });
       updateEditorUI();
     }
@@ -787,6 +855,7 @@
     function updateViews() {
       const remaining = Math.max(0, maxShots - usedShots);
       els.shotCounter.textContent = `${remaining} / ${maxShots}`;
+      renderFilmDots(remaining);
 
       els.captureSection.classList.add("hidden");
       els.editorSection.classList.add("hidden");
@@ -887,8 +956,9 @@
       if (!loadedImage || isUploading || usedShots >= maxShots) return;
       isUploading = true;
       els.saveBtn.disabled = true;
+      els.saveBtn.textContent = "Menyimpan...";
       els.retakeBtn.disabled = true;
-      els.editorStatus.textContent = "Mengembangkan & menyimpan foto...";
+      els.editorStatus.textContent = "Mengembangkan & mengunggah foto...";
 
       try {
         const exportCanvas = document.createElement("canvas");
@@ -924,6 +994,7 @@
       } finally {
         isUploading = false;
         els.saveBtn.disabled = false;
+        els.saveBtn.textContent = "Simpan Foto";
         els.retakeBtn.disabled = false;
       }
     });
