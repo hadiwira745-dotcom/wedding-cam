@@ -8,204 +8,414 @@
   <script src="config.js"></script>
   <style>
     :root {
-      --bg: #0f0f0f;
-      --card: #1a1a1a;
-      --text: #f5f5f0;
-      --muted: #9a9a90;
+      --bg: #0b0b0c;
+      --surface: #151518;
+      --surface-elevated: #202024;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #f5f5f2;
+      --muted: #98989f;
       --accent: #e07a3f;
-      --border: #2c2c2c;
+      --accent-soft: rgba(224, 122, 63, 0.16);
+      --danger: #e5534b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Courier New", monospace;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
+      overflow-x: hidden;
     }
+
+    /* Header */
     header {
       width: 100%;
-      max-width: 480px;
-      padding: 16px 20px;
+      max-width: 460px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
+      background: rgba(11, 11, 12, 0.9);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    header h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
     .counter {
-      font-family: "Courier New", monospace;
-      font-size: 14px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
       font-weight: 700;
       color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 3px 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(224, 122, 63, 0.38);
+      padding: 5px 11px;
       border-radius: 999px;
+      letter-spacing: 0.5px;
     }
+
     main {
       width: 100%;
-      max-width: 480px;
-      padding: 16px 20px 32px;
+      max-width: 460px;
+      padding: 14px 16px 28px;
       flex: 1;
       display: flex;
       flex-direction: column;
     }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tabs button {
+      height: 36px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tabs button.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Top Camera Utility Bar */
+    .cam-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .chip-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    /* Viewfinder */
     .viewfinder-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
       background: #000;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
+      transition: aspect-ratio 0.2s ease;
     }
+
+    .viewfinder-wrap.ratio-square {
+      aspect-ratio: 1 / 1;
+    }
+
     video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: contrast(1.06) saturate(0.9) sepia(0.18) brightness(0.98);
+      display: block;
+      transition: filter 0.18s ease;
     }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      /* Warna preview disamakan dengan hasil canvas OldRoll */
-      filter: contrast(1.08) saturate(0.88) sepia(0.22) brightness(0.96);
+
+    .viewfinder-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
     }
+
     .viewfinder-fx {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      /* Vignette + sedikit warm light fade */
       background:
-        radial-gradient(circle at center, rgba(255, 190, 120, 0.04) 30%, rgba(0, 0, 0, 0.36) 100%),
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
+        radial-gradient(circle at center, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.42) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
       mix-blend-mode: overlay;
     }
+
+    .preset-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
     .date-preview {
       position: absolute;
       bottom: 14px;
       right: 16px;
-      font-family: "Courier New", monospace;
+      font-family: var(--font-mono);
       font-size: 14px;
       font-weight: 700;
-      color: #ff8c3a;
-      text-shadow: 0 0 6px rgba(255, 110, 20, 0.7);
+      color: #ff7b29;
+      text-shadow: 0 0 8px rgba(255, 100, 20, 0.8);
       letter-spacing: 2px;
       pointer-events: none;
     }
-    .flash {
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.12s ease-out;
-    }
-    .controls {
-      margin-top: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 12px;
-    }
+
+    /* Preset Film Bar */
     .preset-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 12px 0 4px;
+      padding: 14px 2px 6px;
       scrollbar-width: none;
     }
-    .preset-bar::-webkit-scrollbar { display: none; }
+
+    .preset-bar::-webkit-scrollbar {
+      display: none;
+    }
+
     .preset-btn {
       flex: 0 0 auto;
-      background: var(--card);
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
       font-size: 12px;
-      font-family: "Courier New", monospace;
+      font-weight: 500;
+      font-family: var(--font-mono);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
     .preset-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
       font-weight: 700;
     }
+
+    /* Bottom Shutter Controls */
+    .controls {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      justify-items: center;
+      gap: 16px;
+      padding: 6px 8px;
+    }
+
     .btn-icon {
-      background: var(--card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
+
+    .btn-icon:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-icon:active {
+      transform: scale(0.93);
+    }
+
+    .btn-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.85;
+    }
+
     .btn-shutter {
-      width: 72px;
-      height: 72px;
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: transparent;
+      border: 3px solid var(--accent);
+      padding: 5px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn-shutter::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       background: var(--text);
-      border: 4px solid var(--accent);
-      cursor: pointer;
       transition: transform 0.1s ease;
     }
-    .btn-shutter:active { transform: scale(0.92); }
-    .btn-shutter:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-shutter:active:not(:disabled)::after {
+      transform: scale(0.88);
+    }
+
+    .btn-shutter:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
     .status-msg {
       text-align: center;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      margin-top: 14px;
-      min-height: 20px;
+      margin-top: 12px;
+      min-height: 18px;
     }
+
+    /* Locked State */
     .locked-box {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px 20px;
+      border-radius: 14px;
+      padding: 36px 24px;
       text-align: center;
       margin-top: 20px;
     }
-    .locked-box h2 { font-size: 18px; margin-bottom: 8px; }
-    .locked-box p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .locked-box h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .locked-box p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Gallery */
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 8px;
     }
+
     .gallery-grid img {
       width: 100%;
       aspect-ratio: 3 / 4;
       object-fit: cover;
-      border-radius: 8px;
-      background: var(--card);
-    }
-    .hidden { display: none !important; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tabs button {
-      flex: 1;
-      padding: 8px;
-      border-radius: 8px;
+      border-radius: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
     }
-    .tabs button.active {
-      background: var(--text);
-      color: var(--bg);
-      font-weight: 600;
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Screen Flash Fallback (iOS / Front Camera) */
+    #screenFlash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.12s ease-out;
+    }
+
+    #screenFlash.active {
+      opacity: 1;
+      transition: none;
+    }
+
+    /* Keyboard focus accessibility */
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
   </style>
 </head>
@@ -217,35 +427,74 @@
 
   <main>
     <div class="tabs hidden" id="modeTabs">
-      <button id="tabCamera" class="active">Kamera</button>
-      <button id="tabGallery">Galeri Acara</button>
+      <button id="tabCamera" class="active" type="button">Kamera</button>
+      <button id="tabGallery" type="button">Galeri Acara</button>
     </div>
 
     <section id="cameraSection">
-      <div class="viewfinder-wrap" id="viewfinderWrap">
-        <video id="video" autoplay playsinline muted></video>
-        <div class="viewfinder-fx"></div>
-        <div class="date-preview" id="datePreview"></div>
-        <div class="flash" id="flash"></div>
-      </div>
-      <div class="preset-bar" id="presetBar">
-        <button class="preset-btn active" data-preset="cpm35">CPM35</button>
-        <button class="preset-btn" data-preset="dclassic">D Classic</button>
-        <button class="preset-btn" data-preset="fqs">FQS R</button>
-        <button class="preset-btn" data-preset="grd">GRD BW</button>
-        <button class="preset-btn" data-preset="ct2f">CT2F</button>
-        <button class="preset-btn" data-preset="dqs">DQS</button>
-        <button class="preset-btn" data-preset="sclassic">S Classic</button>
-        <button class="preset-btn" data-preset="hoga">Hoga</button>
-        <button class="preset-btn" data-preset="fxnr">FXN R</button>
-        <button class="preset-btn" data-preset="polaw">Pola W</button>
+      <div class="cam-topbar">
+        <button id="flashBtn" class="chip-btn" type="button" aria-label="Mode Flash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span id="flashLabel">OFF</span>
+        </button>
+
+        <button id="dateToggleBtn" class="chip-btn active" type="button" aria-label="Toggle Date Stamp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="dateToggleLabel">DATE ON</span>
+        </button>
       </div>
 
-      <div class="controls" id="cameraControls">
-        <button class="btn-icon" id="flipBtn">Balik</button>
-        <button class="btn-shutter" id="shutterBtn" aria-label="Ambil Foto"></button>
-        <button class="btn-icon" id="refreshBtn">Sync</button>
+      <div class="viewfinder-wrap" id="viewfinderWrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="viewfinder-tint" id="viewfinderTint"></div>
+        <div class="viewfinder-fx"></div>
+        <div class="preset-badge" id="presetBadge">CPM35</div>
+        <div class="date-preview" id="datePreview"></div>
       </div>
+
+      <div class="preset-bar" id="presetBar">
+        <button class="preset-btn active" type="button" data-preset="CPM35">CPM35</button>
+        <button class="preset-btn" type="button" data-preset="D Classic">D Classic</button>
+        <button class="preset-btn" type="button" data-preset="FQS R">FQS R</button>
+        <button class="preset-btn" type="button" data-preset="GRD BW">GRD BW</button>
+        <button class="preset-btn" type="button" data-preset="CT2F">CT2F</button>
+        <button class="preset-btn" type="button" data-preset="DQS">DQS</button>
+        <button class="preset-btn" type="button" data-preset="S Classic">S Classic</button>
+        <button class="preset-btn" type="button" data-preset="Hoga">Hoga</button>
+        <button class="preset-btn" type="button" data-preset="FXN R">FXN R</button>
+        <button class="preset-btn" type="button" data-preset="Pola W">Pola W</button>
+      </div>
+
+      <div class="controls">
+        <button class="btn-icon" id="flipBtn" type="button" aria-label="Balik Kamera" title="Balik Kamera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path>
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="m18 22-3-3 3-3"></path>
+            <path d="m6 2 3 3-3 3"></path>
+          </svg>
+        </button>
+
+        <button class="btn-shutter" id="shutterBtn" type="button" aria-label="Ambil Foto"></button>
+
+        <button class="btn-icon" id="refreshBtn" type="button" aria-label="Sinkronisasi" title="Sinkronisasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+      </div>
+
       <div class="status-msg" id="statusMsg">Menyiapkan kamera...</div>
     </section>
 
@@ -259,12 +508,140 @@
     </section>
   </main>
 
-  <canvas id="canvas" class="hidden"></canvas>
+  <div id="screenFlash"></div>
 
   <script>
     const { createClient } = supabase;
     const cfg = window.APP_CONFIG;
     const sb = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+    const CAMERA_PRESETS = {
+      CPM35: {
+        name: "CPM35",
+        filter: "contrast(1.08) saturate(1.12) brightness(1.02) sepia(0.14)",
+        tint: "rgba(255, 210, 145, 0.12)",
+        grain: 0.14,
+        vignette: 0.25,
+        halation: true,
+        dateStamp: true,
+        dateColor: "#ff7b29",
+        ratio: "3:4",
+        frame: "none"
+      },
+      "D Classic": {
+        name: "D Classic",
+        filter: "contrast(1.18) saturate(1.22) brightness(0.98) sepia(0.08)",
+        tint: "rgba(255, 190, 120, 0.08)",
+        grain: 0.12,
+        vignette: 0.3,
+        halation: true,
+        dateStamp: true,
+        dateColor: "#ff5e2b",
+        ratio: "3:4",
+        frame: "none"
+      },
+      "FQS R": {
+        name: "FQS R",
+        filter: "contrast(1.06) saturate(1.15) hue-rotate(-6deg) brightness(1.03)",
+        tint: "rgba(40, 185, 140, 0.10)",
+        grain: 0.16,
+        vignette: 0.22,
+        halation: false,
+        dateStamp: true,
+        dateColor: "#ff8c3a",
+        ratio: "3:4",
+        frame: "none"
+      },
+      "GRD BW": {
+        name: "GRD BW",
+        filter: "grayscale(1) contrast(1.42) brightness(0.94)",
+        tint: "rgba(0, 0, 0, 0.05)",
+        grain: 0.28,
+        vignette: 0.42,
+        halation: false,
+        dateStamp: false,
+        dateColor: "#ffffff",
+        ratio: "3:4",
+        frame: "none"
+      },
+      CT2F: {
+        name: "CT2F",
+        filter: "contrast(1.02) saturate(0.88) brightness(1.06) sepia(0.18)",
+        tint: "rgba(130, 180, 220, 0.10)",
+        grain: 0.15,
+        vignette: 0.2,
+        halation: false,
+        dateStamp: true,
+        dateColor: "#ff944d",
+        ratio: "3:4",
+        frame: "none"
+      },
+      DQS: {
+        name: "DQS",
+        filter: "contrast(1.22) saturate(1.18) brightness(0.96)",
+        tint: "rgba(70, 130, 210, 0.10)",
+        grain: 0.18,
+        vignette: 0.35,
+        halation: false,
+        dateStamp: true,
+        dateColor: "#ff6624",
+        ratio: "3:4",
+        frame: "none"
+      },
+      "S Classic": {
+        name: "S Classic",
+        filter: "contrast(1.04) saturate(1.05) brightness(1.04) sepia(0.10)",
+        tint: "rgba(255, 225, 200, 0.09)",
+        grain: 0.1,
+        vignette: 0.18,
+        halation: true,
+        dateStamp: true,
+        dateColor: "#ffa057",
+        ratio: "3:4",
+        frame: "none"
+      },
+      Hoga: {
+        name: "Hoga",
+        filter: "contrast(1.25) saturate(1.28) sepia(0.22) hue-rotate(-8deg)",
+        tint: "rgba(255, 110, 40, 0.14)",
+        grain: 0.24,
+        vignette: 0.6,
+        halation: true,
+        dateStamp: false,
+        dateColor: "#ff5e2b",
+        ratio: "1:1",
+        frame: "none"
+      },
+      "FXN R": {
+        name: "FXN R",
+        filter: "contrast(1.10) saturate(0.92) brightness(1.02) sepia(0.16)",
+        tint: "rgba(95, 150, 125, 0.11)",
+        grain: 0.15,
+        vignette: 0.24,
+        halation: false,
+        dateStamp: true,
+        dateColor: "#ff8533",
+        ratio: "3:4",
+        frame: "none"
+      },
+      "Pola W": {
+        name: "Pola W",
+        filter: "contrast(0.96) saturate(0.86) brightness(1.08) sepia(0.20)",
+        tint: "rgba(240, 225, 195, 0.14)",
+        grain: 0.14,
+        vignette: 0.28,
+        halation: true,
+        dateStamp: false,
+        dateColor: "#ff7b29",
+        ratio: "1:1",
+        frame: "polaroid"
+      }
+    };
+
+    const FLASH_MODES = ["OFF", "ON", "AUTO"];
+    let flashIndex = 0;
+    let showDateStamp = true;
+    let activePreset = "CPM35";
 
     let maxShots = 5;
     let usedShots = 0;
@@ -273,7 +650,6 @@
     let stream = null;
     let isUploading = false;
 
-    // 1. Ambil guest_id dari URL (?guest=KODE) atau buat ID unik di localStorage
     const params = new URLSearchParams(window.location.search);
     const urlGuest = params.get("guest");
     let guestId = urlGuest ? urlGuest.trim() : localStorage.getItem("wc_guest_id");
@@ -285,9 +661,15 @@
     const els = {
       eventTitle: document.getElementById("eventTitle"),
       shotCounter: document.getElementById("shotCounter"),
+      viewfinderWrap: document.getElementById("viewfinderWrap"),
+      viewfinderTint: document.getElementById("viewfinderTint"),
+      presetBadge: document.getElementById("presetBadge"),
       video: document.getElementById("video"),
-      canvas: document.getElementById("canvas"),
-      flash: document.getElementById("flash"),
+      screenFlash: document.getElementById("screenFlash"),
+      flashBtn: document.getElementById("flashBtn"),
+      flashLabel: document.getElementById("flashLabel"),
+      dateToggleBtn: document.getElementById("dateToggleBtn"),
+      dateToggleLabel: document.getElementById("dateToggleLabel"),
       shutterBtn: document.getElementById("shutterBtn"),
       flipBtn: document.getElementById("flipBtn"),
       refreshBtn: document.getElementById("refreshBtn"),
@@ -302,6 +684,8 @@
       tabGallery: document.getElementById("tabGallery")
     };
 
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
     function getStampText() {
       const d = new Date();
       const yy = String(d.getFullYear()).slice(-2);
@@ -310,7 +694,192 @@
       return `'${yy} ${mm} ${dd}`;
     }
 
-    els.datePreview.textContent = getStampText();
+    function updateDateStampUI() {
+      const p = CAMERA_PRESETS[activePreset];
+      els.datePreview.textContent = getStampText();
+      els.datePreview.style.color = p.dateColor;
+      els.datePreview.classList.toggle("hidden", !showDateStamp);
+      els.dateToggleBtn.classList.toggle("active", showDateStamp);
+      els.dateToggleLabel.textContent = showDateStamp ? "DATE ON" : "DATE OFF";
+    }
+
+    function setPreset(key) {
+      if (!CAMERA_PRESETS[key]) return;
+      activePreset = key;
+      const p = CAMERA_PRESETS[key];
+      els.video.style.filter = p.filter;
+      els.viewfinderTint.style.backgroundColor = p.tint;
+      els.presetBadge.textContent = p.name;
+      els.viewfinderWrap.classList.toggle("ratio-square", p.ratio === "1:1");
+      showDateStamp = p.dateStamp;
+      updateDateStampUI();
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === key);
+      });
+    }
+
+    function cycleFlashMode() {
+      flashIndex = (flashIndex + 1) % FLASH_MODES.length;
+      const mode = FLASH_MODES[flashIndex];
+      els.flashLabel.textContent = mode;
+      els.flashBtn.classList.toggle("active", mode !== "OFF");
+    }
+
+    function isSceneDark(video) {
+      const c = document.createElement("canvas");
+      c.width = 40;
+      c.height = 30;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(video, 0, 0, 40, 30);
+      const data = ctx.getImageData(0, 0, 40, 30).data;
+      let total = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        total += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+      return total / (data.length / 4) < 85;
+    }
+
+    async function triggerFlash() {
+      const mode = FLASH_MODES[flashIndex];
+      const shouldFlash = mode === "ON" || (mode === "AUTO" && isSceneDark(els.video));
+      if (!shouldFlash) return () => {};
+
+      const isFront = facingMode === "user";
+      const track = stream?.getVideoTracks?.()[0];
+      const capabilities = track?.getCapabilities ? track.getCapabilities() : {};
+
+      if (!isFront && capabilities.torch) {
+        try {
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          await sleep(180);
+          return async () => {
+            try {
+              await track.applyConstraints({ advanced: [{ torch: false }] });
+            } catch (e) {}
+          };
+        } catch (err) {
+          console.warn("Fallback ke screen flash:", err);
+        }
+      }
+
+      els.screenFlash.classList.add("active");
+      await sleep(160);
+      return () => els.screenFlash.classList.remove("active");
+    }
+
+    function applyDazzEffects(video, presetKey, options = {}) {
+      const preset = CAMERA_PRESETS[presetKey] || CAMERA_PRESETS.CPM35;
+      const { dateOn = preset.dateStamp, isFrontCamera = false } = options;
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      let targetW = vw;
+      let targetH = vh;
+
+      if (preset.ratio === "1:1") {
+        const size = Math.min(vw, vh);
+        targetW = size;
+        targetH = size;
+      } else {
+        const targetRatio = 3 / 4;
+        if (vw / vh > targetRatio) {
+          targetW = Math.round(vh * targetRatio);
+        } else {
+          targetH = Math.round(vw / targetRatio);
+        }
+      }
+
+      const sx = (vw - targetW) / 2;
+      const sy = (vh - targetH) / 2;
+      const maxDim = 1280;
+      const scale = Math.min(1, maxDim / Math.max(targetW, targetH));
+      const outW = Math.round(targetW * scale);
+      const outH = Math.round(targetH * scale);
+
+      const photoCanvas = document.createElement("canvas");
+      photoCanvas.width = outW;
+      photoCanvas.height = outH;
+      const ctx = photoCanvas.getContext("2d");
+
+      ctx.save();
+      if (isFrontCamera) {
+        ctx.translate(outW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.filter = preset.filter;
+      ctx.drawImage(video, sx, sy, targetW, targetH, 0, 0, outW, outH);
+      ctx.restore();
+
+      ctx.fillStyle = preset.tint;
+      ctx.globalCompositeOperation = "soft-light";
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.globalCompositeOperation = "source-over";
+
+      if (preset.halation) {
+        ctx.save();
+        ctx.globalAlpha = 0.16;
+        ctx.globalCompositeOperation = "screen";
+        ctx.filter = "blur(8px) brightness(1.15)";
+        ctx.drawImage(photoCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      if (preset.vignette > 0) {
+        const grad = ctx.createRadialGradient(
+          outW / 2, outH / 2, outW * 0.25,
+          outW / 2, outH / 2, Math.max(outW, outH) * 0.72
+        );
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, `rgba(0,0,0,${preset.vignette})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      if (preset.grain > 0) {
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        const data = imgData.data;
+        const strength = preset.grain * 45;
+        for (let i = 0; i < data.length; i += 4) {
+          const noise = (Math.random() - 0.5) * strength;
+          data[i] = Math.min(255, Math.max(0, data[i] + noise));
+          data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + noise));
+          data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + noise));
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      if (dateOn) {
+        const fontSize = Math.round(outW * 0.045);
+        ctx.save();
+        ctx.font = `700 ${fontSize}px "Courier New", monospace`;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.shadowColor = preset.dateColor;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = preset.dateColor;
+        ctx.fillText(getStampText(), outW - Math.round(outW * 0.05), outH - Math.round(outH * 0.04));
+        ctx.restore();
+      }
+
+      if (preset.frame === "polaroid") {
+        const padX = Math.round(outW * 0.06);
+        const padTop = Math.round(outW * 0.06);
+        const padBottom = Math.round(outW * 0.22);
+
+        const frameCanvas = document.createElement("canvas");
+        frameCanvas.width = outW + padX * 2;
+        frameCanvas.height = outH + padTop + padBottom;
+        const fCtx = frameCanvas.getContext("2d");
+
+        fCtx.fillStyle = "#f6f4ee";
+        fCtx.fillRect(0, 0, frameCanvas.width, frameCanvas.height);
+        fCtx.drawImage(photoCanvas, padX, padTop);
+        return frameCanvas;
+      }
+
+      return photoCanvas;
+    }
 
     function updateCounterUI() {
       const remaining = Math.max(0, maxShots - usedShots);
@@ -355,9 +924,7 @@
           els.modeTabs.classList.add("hidden");
         }
 
-        if (usedShots < maxShots) {
-          startCamera();
-        }
+        if (usedShots < maxShots) startCamera();
       } catch (err) {
         els.statusMsg.textContent = "Gagal terhubung ke server. Cek config.js.";
         console.error(err);
@@ -368,7 +935,12 @@
       stopCamera();
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 1600 } },
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1440 },
+            aspectRatio: { ideal: 4 / 3 }
+          },
           audio: false
         });
         els.video.srcObject = stream;
@@ -381,278 +953,29 @@
 
     function stopCamera() {
       if (stream) {
-        stream.getTracks().forEach(t => t.stop());
+        stream.getTracks().forEach((t) => t.stop());
         stream = null;
       }
-    }
-
-    const PRESETS = {
-      cpm35: {
-        css: "contrast(1.06) saturate(1.08) sepia(0.18) brightness(1.02)",
-        r: [1.10, 10], g: [1.04, 6], b: [0.88, 2],
-        fade: 0.91, grain: 22, vignette: 0.30,
-        halation: true, leak: "rgba(255, 110, 40, 0.22)", bw: false
-      },
-      dclassic: {
-        css: "contrast(1.10) saturate(0.92) sepia(0.12) brightness(0.98)",
-        r: [1.04, 6], g: [1.03, 7], b: [0.94, 8],
-        fade: 0.93, grain: 18, vignette: 0.34,
-        halation: true, leak: null, bw: false
-      },
-      fqs: {
-        css: "contrast(1.08) saturate(0.88) hue-rotate(-6deg) brightness(0.99)",
-        r: [0.93, 4], g: [1.05, 8], b: [1.06, 10],
-        fade: 0.92, grain: 20, vignette: 0.32,
-        halation: false, leak: "rgba(255, 120, 50, 0.18)", bw: false
-      },
-      grd: {
-        css: "grayscale(1) contrast(1.28) brightness(0.95)",
-        r: [1, 0], g: [1, 0], b: [1, 0],
-        fade: 0.92, grain: 28, vignette: 0.40,
-        halation: false, leak: null, bw: true
-      },
-      ct2f: {
-        css: "contrast(1.12) saturate(1.16) brightness(1.01) hue-rotate(-4deg)",
-        r: [0.98, 2], g: [1.04, 4], b: [1.10, 8],
-        fade: 0.95, grain: 16, vignette: 0.24,
-        halation: false, leak: null, bw: false
-      },
-      dqs: {
-        css: "contrast(0.94) saturate(0.86) sepia(0.14) brightness(1.06)",
-        r: [1.04, 14], g: [1.02, 12], b: [0.98, 16],
-        fade: 0.86, grain: 18, vignette: 0.22,
-        halation: true, leak: "rgba(255, 180, 120, 0.18)", bw: false
-      },
-      sclassic: {
-        css: "contrast(1.08) saturate(1.04) sepia(0.24) brightness(0.97)",
-        r: [1.12, 12], g: [0.98, 4], b: [0.90, 6],
-        fade: 0.90, grain: 24, vignette: 0.36,
-        halation: true, leak: "rgba(255, 70, 50, 0.20)", bw: false
-      },
-      hoga: {
-        css: "contrast(1.22) saturate(1.20) sepia(0.16) brightness(0.94)",
-        r: [1.08, 6], g: [1.00, 2], b: [0.88, 0],
-        fade: 0.90, grain: 30, vignette: 0.52,
-        halation: false, leak: "rgba(255, 95, 25, 0.30)", bw: false
-      },
-      fxnr: {
-        css: "contrast(1.12) saturate(0.80) sepia(0.10) brightness(0.97)",
-        r: [1.02, 4], g: [1.05, 6], b: [0.96, 4],
-        fade: 0.92, grain: 20, vignette: 0.30,
-        halation: false, leak: null, bw: false
-      },
-      polaw: {
-        css: "contrast(0.90) saturate(0.78) sepia(0.26) brightness(1.05)",
-        r: [1.06, 16], g: [1.03, 14], b: [0.92, 18],
-        fade: 0.84, grain: 16, vignette: 0.28,
-        halation: true, leak: "rgba(255, 190, 100, 0.16)", bw: false
-      }
-    };
-
-    let activePreset = "cpm35";
-
-    function setPreset(key) {
-      if (!PRESETS[key]) return;
-      activePreset = key;
-      els.video.style.filter = PRESETS[key].css;
-      document.querySelectorAll(".preset-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.preset === key);
-      });
-    }
-
-    document.querySelectorAll(".preset-btn").forEach(btn => {
-      btn.addEventListener("click", () => setPreset(btn.dataset.preset));
-    });
-    setPreset("cpm35");
-
-    function applyOldRollEffect(ctx, w, h) {
-      const p = PRESETS[activePreset];
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const d = imgData.data;
-
-      for (let i = 0; i < d.length; i += 4) {
-        let r = d[i];
-        let g = d[i + 1];
-        let b = d[i + 2];
-
-        if (p.bw) {
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const c = (lum - 128) * 1.28 + 128;
-          r = g = b = c * p.fade + 10;
-        } else {
-          r = (r * p.r[0] + p.r[1]) * p.fade + 10;
-          g = (g * p.g[0] + p.g[1]) * p.fade + 10;
-          b = (b * p.b[0] + p.b[1]) * p.fade + 12;
-
-          if (p.halation) {
-            const bright = (r + g + b) / 3;
-            if (bright > 205) {
-              const boost = (bright - 205) * 0.45;
-              r += boost;
-              g += boost * 0.25;
-            }
-          }
-        }
-
-        const grain = (Math.random() - 0.5) * p.grain;
-        d[i] = Math.min(255, Math.max(0, r + grain));
-        d[i + 1] = Math.min(255, Math.max(0, g + grain));
-        d[i + 2] = Math.min(255, Math.max(0, b + grain));
-      }
-      ctx.putImageData(imgData, 0, 0);
-
-      // Light leak dinamis sesuai preset
-      if (p.leak) {
-        const leakGrad = ctx.createRadialGradient(0, h * 0.2, 10, 0, h * 0.2, w * 0.65);
-        leakGrad.addColorStop(0, p.leak);
-        leakGrad.addColorStop(0.5, "rgba(255, 160, 60, 0.06)");
-        leakGrad.addColorStop(1, "rgba(255, 160, 60, 0)");
-        ctx.fillStyle = leakGrad;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // Vignette
-      const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.85);
-      grad.addColorStop(0, "rgba(0,0,0,0)");
-      grad.addColorStop(1, `rgba(0,0,0,${p.vignette})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Stempel tanggal oranye menyala
-      ctx.font = `bold ${Math.round(w * 0.042)}px "Courier New", monospace`;
-      ctx.fillStyle = "rgba(255, 125, 40, 0.94)";
-      ctx.shadowColor = "rgba(255, 75, 10, 0.85)";
-      ctx.shadowBlur = 12;
-      ctx.textAlign = "right";
-      ctx.fillText(getStampText(), w - w * 0.05, h - h * 0.045);
-      ctx.shadowBlur = 0;
-    }
-
-    function setPreset(key) {
-      if (!PRESETS[key]) return;
-      activePreset = key;
-      els.video.style.filter = PRESETS[key].css;
-      document.querySelectorAll(".preset-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.preset === key);
-      });
-    }
-
-    document.querySelectorAll(".preset-btn").forEach(btn => {
-      btn.addEventListener("click", () => setPreset(btn.dataset.preset));
-    });
-    setPreset("cpm35");
-
-    function applyOldRollEffect(ctx, w, h) {
-      const p = PRESETS[activePreset];
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const d = imgData.data;
-
-      for (let i = 0; i < d.length; i += 4) {
-        let r = d[i];
-        let g = d[i + 1];
-        let b = d[i + 2];
-
-        if (p.bw) {
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const c = (lum - 128) * 1.28 + 128;
-          r = g = b = c * p.fade + 10;
-        } else {
-          r = (r * p.r[0] + p.r[1]) * p.fade + 10;
-          g = (g * p.g[0] + p.g[1]) * p.fade + 10;
-          b = (b * p.b[0] + p.b[1]) * p.fade + 12;
-
-          // Halation sederhana: area sangat terang diberi pendaran merah-oranye tipis
-          if (p.halation) {
-            const bright = (r + g + b) / 3;
-            if (bright > 205) {
-              const boost = (bright - 205) * 0.45;
-              r += boost;
-              g += boost * 0.25;
-            }
-          }
-        }
-
-        const grain = (Math.random() - 0.5) * p.grain;
-        d[i] = Math.min(255, Math.max(0, r + grain));
-        d[i + 1] = Math.min(255, Math.max(0, g + grain));
-        d[i + 2] = Math.min(255, Math.max(0, b + grain));
-      }
-      ctx.putImageData(imgData, 0, 0);
-
-      // Light leak tipis di sisi kiri/atas (ciri khas kamera sekali pakai Dazz Cam)
-      if (p.leak) {
-        const leakGrad = ctx.createRadialGradient(0, h * 0.2, 10, 0, h * 0.2, w * 0.65);
-        leakGrad.addColorStop(0, "rgba(255, 110, 40, 0.22)");
-        leakGrad.addColorStop(0.5, "rgba(255, 160, 60, 0.08)");
-        leakGrad.addColorStop(1, "rgba(255, 160, 60, 0)");
-        ctx.fillStyle = leakGrad;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // Vignette
-      const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.85);
-      grad.addColorStop(0, "rgba(0,0,0,0)");
-      grad.addColorStop(1, `rgba(0,0,0,${p.vignette})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Stempel tanggal oranye menyala khas Dazz Cam
-      ctx.font = `bold ${Math.round(w * 0.042)}px "Courier New", monospace`;
-      ctx.fillStyle = "rgba(255, 125, 40, 0.94)";
-      ctx.shadowColor = "rgba(255, 75, 10, 0.85)";
-      ctx.shadowBlur = 12;
-      ctx.textAlign = "right";
-      ctx.fillText(getStampText(), w - w * 0.05, h - h * 0.045);
-      ctx.shadowBlur = 0;
     }
 
     async function captureAndUpload() {
       if (isUploading || usedShots >= maxShots || !stream) return;
       isUploading = true;
       els.shutterBtn.disabled = true;
-
-      // Efek flash layar
-      els.flash.style.opacity = "0.9";
-      setTimeout(() => { els.flash.style.opacity = "0"; }, 120);
       els.statusMsg.textContent = "Mengembangkan foto...";
 
+      let stopFlash = () => {};
       try {
-        const video = els.video;
-        const targetW = 960;
-        const targetH = 1280; // Rasio 3:4
-        const canvas = els.canvas;
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext("2d");
+        stopFlash = await triggerFlash();
+        const canvas = applyDazzEffects(els.video, activePreset, {
+          dateOn: showDateStamp,
+          isFrontCamera: facingMode === "user"
+        });
+        await sleep(80);
+        await stopFlash();
 
-        // Center-crop ke 3:4
-        const vw = video.videoWidth;
-        const vh = video.videoHeight;
-        const targetRatio = targetW / targetH;
-        const videoRatio = vw / vh;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (videoRatio > targetRatio) {
-          sw = vh * targetRatio;
-          sx = (vw - sw) / 2;
-        } else {
-          sh = vw / targetRatio;
-          sy = (vh - sh) / 2;
-        }
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.78));
 
-        ctx.save();
-        if (facingMode === "user") {
-          ctx.translate(targetW, 0);
-          ctx.scale(-1, 1);
-        }
-        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
-        ctx.restore();
-
-        applyOldRollEffect(ctx, targetW, targetH);
-
-        // Kompres ke JPEG (sekitar 250-350 KB)
-        const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.72));
-
-        // 1. Upload ke Cloudinary
         const formData = new FormData();
         formData.append("file", blob, `photo_${Date.now()}.jpg`);
         formData.append("upload_preset", cfg.CLOUDINARY_UPLOAD_PRESET);
@@ -664,7 +987,6 @@
         if (!cloudRes.ok) throw new Error("Upload Cloudinary gagal");
         const cloudData = await cloudRes.json();
 
-        // 2. Simpan URL ke Supabase
         const { error: dbErr } = await sb.from("wedding_photos").insert({
           guest_id: guestId,
           image_url: cloudData.secure_url
@@ -675,6 +997,7 @@
         updateCounterUI();
         els.statusMsg.textContent = "Foto tersimpan! Sisa " + (maxShots - usedShots) + " jepretan.";
       } catch (err) {
+        await stopFlash();
         console.error(err);
         els.statusMsg.textContent = "Gagal menyimpan foto. Coba lagi.";
       } finally {
@@ -692,10 +1015,18 @@
       if (error || !data) return;
 
       els.galleryGrid.innerHTML = data
-        .map(p => `<img src="${p.image_url}" loading="lazy" alt="Wedding moment" />`)
+        .map((p) => `<img src="${p.image_url}" loading="lazy" alt="Wedding moment" />`)
         .join("");
     }
 
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setPreset(btn.dataset.preset));
+    });
+    els.flashBtn.addEventListener("click", cycleFlashMode);
+    els.dateToggleBtn.addEventListener("click", () => {
+      showDateStamp = !showDateStamp;
+      updateDateStampUI();
+    });
     els.shutterBtn.addEventListener("click", captureAndUpload);
     els.flipBtn.addEventListener("click", () => {
       facingMode = facingMode === "environment" ? "user" : "environment";
@@ -725,6 +1056,7 @@
       loadGallery();
     });
 
+    setPreset("CPM35");
     loadState();
   </script>
 </body>
